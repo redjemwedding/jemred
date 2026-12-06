@@ -261,6 +261,8 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .big{padding:15px 10px}
 .toast{bottom:calc(104px + env(safe-area-inset-bottom))}
 .sheet{max-height:92vh;max-height:92dvh}
+
+.more{display:inline-block;margin:3px 0 0 6px;font-size:12.5px;font-weight:700;color:var(--feed);background:var(--feed-soft);border-radius:10px;padding:2px 9px}
 </style>
 </head>
 <body>
@@ -589,6 +591,7 @@ function renderLog(c) {
       if (e.after === 'none') chip = '<span class="res none">&#x2705; No diaper</span>';
       else if (e.after && DIAPER_NAME[e.after]) chip = '<span class="res">' + DIAPER_ICON[e.after] + ' ' + DIAPER_NAME[e.after] + '</span>';
       else if (Date.now() - e.ts < DAY) chip = '<span class="pend" data-follow="' + esc(e.id) + '">Diaper? tap to answer</span>';
+      if (Date.now() - e.ts < 90 * 60000) chip += '<span class="more" data-more="' + esc(e.id) + '">+ more milk</span>';
       if (e._top) gp = 'top-up';
       else if (e._gap) gp = dur(e._gap) + ' after last';
       if (lastFeed && e.id === lastFeed.id && dueAt) nx = 'Next ' + fmtTime(dueAt);
@@ -901,7 +904,8 @@ function afterSheet(feedId) {
       '<button class="type' + (feed.after === o[0] ? ' sel' : '') + '" data-a="' + o[0] + '"><i>' +
       (o[0] === 'none' ? '&#x2705;' : DIAPER_ICON[o[0]]) + '</i>' + o[1] + '</button>').join('') + '</div>' +
     timeBlock('Diaper time') +
-    '<button class="ghost wide" id="fLater" type="button">' + (feed.after ? 'Cancel' : 'Ask me later') + '</button>';
+    '<button class="ghost wide" id="fMore" type="button" style="margin-top:12px">He wants more milk? Add ml</button>' +
+    '<button class="ghost wide" id="fLater" type="button" style="margin-top:6px">' + (feed.after ? 'Cancel' : 'Ask me later') + '</button>';
   wireCommon();
   document.querySelectorAll('[data-a]').forEach((b) => {
     b.onclick = () => {
@@ -911,9 +915,38 @@ function afterSheet(feedId) {
     };
   });
   $('#fLater').onclick = closeSheet;
+  $('#fMore').onclick = () => { closeSheet(); moreSheet(feedId); };
   openSheet();
 }
 
+// He asked for more after the feed: add the extra ml to the same feed so it stays one line
+function moreSheet(feedId) {
+  const feed = findEntry(feedId);
+  if (!feed) return;
+  ui = { type: 'more', feedId: feedId };
+  $('#sheet').innerHTML =
+    '<div class="grab"></div><h2>Add more milk</h2>' +
+    '<p class="hint">Now ' + mlOf(feed) + ' ml at ' + fmtTime(feed.ts) + '. The extra is added to this feed.</p>' +
+    '<label>Extra milk</label><div class="amt"><input id="fAmt" type="number" inputmode="numeric" min="0" max="500" placeholder="0"><span>ml</span></div>' +
+    '<div class="chips">' + [10, 20, 30, 40, 60].map((n) => '<button class="chip" data-add="' + n + '">+' + n + '</button>').join('') +
+    '<button class="chip clear" id="fClear">Clear</button></div>' +
+    '<button class="primary" id="fSave">Add to this feed</button>' +
+    '<button class="ghost wide" id="fCancel" type="button">Cancel</button>';
+  const amt = $('#fAmt');
+  document.querySelectorAll('[data-add]').forEach((b) => { b.onclick = () => { amt.value = (Number(amt.value) || 0) + Number(b.dataset.add); }; });
+  $('#fClear').onclick = () => { amt.value = ''; amt.focus(); };
+  $('#fCancel').onclick = closeSheet;
+  $('#fSave').onclick = () => {
+    const extra = Number(amt.value);
+    if (!(extra > 0)) return toast('Enter the extra ml');
+    const cur = findEntry(feedId);
+    if (!cur) return closeSheet();
+    const total = mlOf(cur) + extra;
+    saveEntry(Object.assign({}, cur, { amount_ml: total }));
+    closeSheet(); toast('Added ' + extra + ' ml. Total ' + total + ' ml');
+  };
+  openSheet();
+}
 function answerAfter(feedId, kind, ts) {
   const feed = findEntry(feedId);
   if (!feed) return closeSheet();
@@ -1004,6 +1037,8 @@ $('#pill').onclick = () => {
 $('#refresh').onclick = () => { lastError = ''; sync('manual'); };
 $('#seg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setView(b.dataset.view); });
 $('#timeline').addEventListener('click', (e) => {
+  const more = e.target.closest('.more');
+  if (more) return moreSheet(more.dataset.more);
   const pend = e.target.closest('.pend');
   if (pend) return afterSheet(pend.dataset.follow);
   const gap = e.target.closest('.gap');
