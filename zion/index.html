@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#eef3ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0b10" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Zion">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-512.png">
+<title>Baby Zion</title>
+<style>
+:root{
+  --ink:#1c1c1e; --muted:rgba(60,60,67,.62); --sep:rgba(60,60,67,.14);
+  --glass:rgba(255,255,255,.58); --glass-strong:rgba(255,255,255,.78); --glass-edge:rgba(255,255,255,.75);
+  --fill:rgba(120,120,128,.12);
+  --feed:#0a7cff; --feed-soft:rgba(10,124,255,.14);
+  --dia:#ff9500; --dia-soft:rgba(255,149,0,.17);
+  --ok:#30c85a; --warn:#ff9f0a; --bad:#ff453a;
+  --shadow:0 8px 30px rgba(31,38,80,.10), 0 1px 2px rgba(31,38,80,.06);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --ink:#f5f5f7; --muted:rgba(235,235,245,.6); --sep:rgba(255,255,255,.12);
+    --glass:rgba(40,42,56,.52); --glass-strong:rgba(34,36,50,.80); --glass-edge:rgba(255,255,255,.14);
+    --fill:rgba(255,255,255,.10);
+    --feed:#3d9bff; --feed-soft:rgba(61,155,255,.20);
+    --dia:#ffa62b; --dia-soft:rgba(255,166,43,.20);
+    --shadow:0 8px 30px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#eef3ff}
+@media (prefers-color-scheme:dark){html{background:#0a0b10}}
+body{margin:0;color:var(--ink);min-height:100vh;
+  font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;z-index:-1;
+  background:
+    radial-gradient(60% 38% at 12% 6%, rgba(10,124,255,.30), transparent 70%),
+    radial-gradient(50% 36% at 95% 22%, rgba(255,149,0,.26), transparent 70%),
+    radial-gradient(70% 45% at 25% 98%, rgba(175,82,222,.24), transparent 70%),
+    radial-gradient(40% 30% at 88% 75%, rgba(48,200,90,.16), transparent 70%),
+    linear-gradient(180deg,#eef3ff,#fbf3ee)}
+@media (prefers-color-scheme:dark){
+  body::before{background:
+    radial-gradient(60% 38% at 12% 6%, rgba(10,124,255,.38), transparent 70%),
+    radial-gradient(50% 36% at 95% 22%, rgba(255,149,0,.24), transparent 70%),
+    radial-gradient(70% 45% at 25% 98%, rgba(175,82,222,.30), transparent 70%),
+    radial-gradient(40% 30% at 88% 75%, rgba(48,200,90,.14), transparent 70%),
+    #0a0b10}
+}
+button{font:inherit;color:inherit;cursor:pointer}
+.glass{background:var(--glass);border:1px solid var(--glass-edge);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.35);
+  -webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .glass{background:var(--glass-strong)}
+}
+.app{max-width:560px;margin:0 auto;
+  padding:calc(env(safe-area-inset-top) + 16px) 16px calc(130px + env(safe-area-inset-bottom))}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.top h1{margin:0;font-size:30px;font-weight:800;letter-spacing:-.6px}
+.top .sub{font-size:13px;color:var(--muted);margin-top:1px}
+.right{display:flex;align-items:center;gap:8px}
+.pill{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--muted);
+  border-radius:99px;padding:7px 11px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.pill.busy .dot{background:var(--feed);box-shadow:0 0 8px var(--feed);animation:pulse 1s infinite}
+.pill.off .dot{background:var(--warn);box-shadow:0 0 8px var(--warn)}
+@keyframes pulse{50%{opacity:.3}}
+.icon-btn{width:34px;height:34px;border-radius:50%;font-size:17px;line-height:1;display:grid;place-items:center;padding:0}
+
+/* segmented control */
+.seg{display:flex;border-radius:14px;padding:3px;margin-bottom:14px}
+.seg button{flex:1;border:0;background:none;padding:8px;border-radius:11px;font-weight:600;font-size:14px;color:var(--muted)}
+.seg button.on{background:var(--glass-strong);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+
+/* banners */
+.banner{border-radius:18px;padding:12px 14px;margin-bottom:12px;display:flex;gap:12px;align-items:center;justify-content:space-between;
+  border-left:4px solid var(--warn)}
+.banner b{display:block;font-size:15px}
+.banner span{font-size:13px;color:var(--muted)}
+.banner .bb{display:flex;flex-direction:column;gap:6px;flex:none}
+.banner .bb button{border:0;border-radius:10px;padding:7px 12px;font-size:13px;font-weight:700;background:var(--fill)}
+.banner .bb button.go{background:var(--warn);color:#fff}
+.notice{border-radius:16px;padding:12px 14px;margin-bottom:12px;font-size:14px}
+
+/* summary */
+.sums{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sum{border-radius:22px;padding:15px 15px 13px;position:relative;overflow:hidden}
+.sum::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.9}
+.sum.feed::after{background:linear-gradient(145deg,var(--feed-soft),transparent 70%)}
+.sum.dia::after{background:linear-gradient(145deg,var(--dia-soft),transparent 70%)}
+.sum>*{position:relative;z-index:1}
+.sum .lbl{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+.sum .val{font-size:24px;font-weight:800;margin:5px 0 3px;letter-spacing:-.5px}
+.sum.feed .val{color:var(--feed)}
+.sum.dia .val{color:var(--dia)}
+.sum .val.late{color:var(--warn)}
+.sum .val.over{color:var(--bad)}
+.sum .sm{font-size:13px;color:var(--muted);line-height:1.3}
+.today{margin:12px 4px 2px;font-size:13px;color:var(--muted)}
+
+/* timeline */
+.day{margin-top:22px;display:flex;justify-content:space-between;align-items:baseline;padding:0 4px}
+.day b{font-size:17px;letter-spacing:-.2px}
+.day span{font-size:12px;color:var(--muted)}
+.list{border-radius:22px;margin-top:8px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:11px 14px;border:0;border-top:1px solid var(--sep);
+  width:100%;background:none;text-align:left}
+.list>:first-child{border-top:0}
+.row:active{background:var(--fill)}
+.ic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:20px;flex:none}
+.ic.feed{background:var(--feed-soft)}
+.ic.dia{background:var(--dia-soft)}
+.ic.two{font-size:14px;letter-spacing:-2px}
+.main{flex:1;min-width:0}
+.main .t{font-weight:650}
+.main .s{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.when{font-size:14px;color:var(--muted);white-space:nowrap}
+.wait{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--warn);margin-left:6px}
+.gap{display:block;width:100%;border:0;border-top:1px dashed var(--sep);background:var(--fill);
+  padding:7px 14px;font-size:12.5px;color:var(--muted);text-align:center}
+.gap b{color:var(--feed)}
+.empty{text-align:center;color:var(--muted);padding:44px 10px}
+
+/* trends */
+.card{border-radius:22px;padding:16px;margin-bottom:12px}
+.card h3{margin:0 0 2px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+.bignum{font-size:34px;font-weight:800;letter-spacing:-1px;color:var(--feed)}
+.bignum small{font-size:16px;font-weight:600;color:var(--muted);margin-left:3px;letter-spacing:0}
+.cmp{font-size:13px;color:var(--muted);margin-top:2px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.stat{background:var(--fill);border-radius:14px;padding:10px 8px;text-align:center}
+.stat b{display:block;font-size:18px;letter-spacing:-.3px}
+.stat span{font-size:11.5px;color:var(--muted)}
+.bars{display:flex;align-items:flex-end;gap:8px;height:128px;margin-top:14px}
+.bcol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.bval{font-size:11px;color:var(--muted);margin-bottom:3px;min-height:14px}
+.pb{width:100%;border-radius:8px 8px 4px 4px;min-height:4px;background:linear-gradient(180deg,var(--feed),rgba(10,124,255,.45))}
+.pb.dia{background:linear-gradient(180deg,var(--dia),rgba(255,149,0,.45))}
+.pb.today{box-shadow:0 0 0 2px var(--glass-edge)}
+.blab{font-size:11.5px;color:var(--muted);margin-top:5px}
+.blab.today{color:var(--ink);font-weight:700}
+
+/* floating action bar */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:0 16px calc(14px + env(safe-area-inset-bottom));pointer-events:none}
+.bar .in{max-width:560px;margin:0 auto;display:flex;gap:10px;padding:8px;border-radius:28px;pointer-events:auto}
+.big{flex:1;border:0;border-radius:21px;padding:16px 10px;font-size:17px;font-weight:700;color:#fff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 4px 12px rgba(0,0,0,.18)}
+.big:active{transform:scale(.97)}
+.big.feed{background:linear-gradient(180deg,#3a97ff,#0a6be0)}
+.big.dia{background:linear-gradient(180deg,#ffae33,#f08400)}
+
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgba(10,12,24,.38);opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:560px;z-index:11;
+  background:var(--glass-strong);border:1px solid var(--glass-edge);border-bottom:0;
+  -webkit-backdrop-filter:blur(34px) saturate(190%);backdrop-filter:blur(34px) saturate(190%);
+  border-radius:28px 28px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom));
+  transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);
+  max-height:92vh;overflow:auto;box-shadow:0 -10px 40px rgba(0,0,0,.18)}
+.sheet.on{transform:none}
+.grab{width:40px;height:5px;border-radius:9px;background:var(--sep);margin:0 auto 12px}
+.sheet h2{margin:0 0 4px;font-size:22px;letter-spacing:-.4px}
+.sheet label{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:14px 0 6px}
+.sheet input[type=text],.sheet input[type=password],.sheet input[type=number],.sheet input[type=datetime-local]{
+  width:100%;font-size:17px;padding:12px;border-radius:14px;border:0;background:var(--fill);color:var(--ink);
+  outline:none;min-height:48px;font-family:inherit}
+.sheet input:focus{box-shadow:0 0 0 2px var(--feed)}
+.ago{display:flex;gap:7px;margin-top:9px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.ago::-webkit-scrollbar{display:none}
+.ago button{flex:none;border:0;background:var(--fill);border-radius:99px;padding:8px 13px;font-size:14px;font-weight:600}
+.ago button:active{background:var(--feed-soft);color:var(--feed)}
+.amt{display:flex;align-items:center;gap:10px}
+.amt input{font-size:34px!important;font-weight:800;text-align:center;letter-spacing:-.5px}
+.amt span{font-size:18px;color:var(--muted)}
+.chips{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.chip{border:0;background:var(--feed-soft);color:var(--feed);font-weight:700;border-radius:99px;padding:10px 16px}
+.chip.clear{background:var(--fill);color:var(--muted)}
+.types{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.type{border:2px solid transparent;background:var(--dia-soft);border-radius:18px;padding:16px 6px;font-weight:700;
+  display:flex;flex-direction:column;align-items:center;gap:6px}
+.type i{font-style:normal;font-size:28px}
+.type.sel{border-color:var(--dia)}
+.type:active{transform:scale(.97)}
+.primary{width:100%;margin-top:18px;border:0;border-radius:16px;padding:16px;font-size:17px;font-weight:700;color:#fff;
+  background:linear-gradient(180deg,#3a97ff,#0a6be0);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+.primary.dia{background:linear-gradient(180deg,#ffae33,#f08400)}
+.danger{width:100%;margin-top:10px;border:0;border-radius:16px;padding:14px;font-size:16px;font-weight:600;color:var(--bad);background:none}
+.danger.sure{background:var(--bad);color:#fff}
+.hint{font-size:14px;color:var(--muted);margin:2px 0 0}
+
+.banner.info{border-left-color:var(--feed)}
+.banner.info .bb button.go{background:var(--feed)}
+.pend{display:inline-block;margin-left:8px;font-size:11.5px;font-weight:700;color:var(--dia);background:var(--dia-soft);
+  border-radius:99px;padding:4px 11px;vertical-align:1px}
+.types.two{grid-template-columns:repeat(2,1fr)}
+.ghost.wide{display:block;width:100%;margin-top:16px;padding:14px;font-size:16px;min-height:48px;color:var(--muted)}
+.ghost.pick{display:block;width:100%;text-align:left;padding:13px 14px;font-size:16px;min-height:48px;border:0;background:var(--fill);border-radius:14px;color:var(--ink)}
+/* toast */
+.toast{position:fixed;left:16px;right:16px;bottom:calc(98px + env(safe-area-inset-bottom));max-width:528px;margin:0 auto;z-index:30;
+  background:rgba(30,30,34,.82);color:#fff;border-radius:18px;padding:13px 16px;display:flex;justify-content:space-between;
+  align-items:center;gap:12px;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+  box-shadow:0 10px 30px rgba(0,0,0,.28);opacity:0;transform:translateY(10px);pointer-events:none;transition:.2s}
+.toast.on{opacity:1;transform:none;pointer-events:auto}
+.toast button{border:0;background:none;color:#7cc0ff;font-weight:700;font-size:15px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div>
+      <h1>Baby Zion</h1>
+      <div class="sub">Milk and diaper log</div>
+    </div>
+    <div class="right">
+      <div class="pill glass" id="pill"><span class="dot"></span><span id="pillText">Synced</span></div>
+      <button class="icon-btn glass" id="refresh" aria-label="Refresh">&#x21bb;</button>
+    </div>
+  </div>
+
+  <div class="seg glass" id="seg">
+    <button class="on" data-view="log">Log</button>
+    <button data-view="trends">Trends</button>
+  </div>
+
+  <div id="notice"></div>
+
+  <div id="viewLog">
+    <div id="banners"></div>
+    <div class="sums" id="sums"></div>
+    <div class="today" id="today"></div>
+    <div id="timeline"></div>
+  </div>
+
+  <div id="viewTrends" hidden></div>
+</div>
+
+<div class="bar"><div class="in glass">
+  <button class="big feed" id="addFeed">&#x1F37C; Feed</button>
+  <button class="big dia" id="addDia">&#x1F4A7; Diaper</button>
+</div></div>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+<div class="toast" id="toast"><span id="toastText"></span><button id="toastBtn"></button></div>
+
+<script>
+/* ============ SETTINGS ============ */
+// Paste the Web app URL you get from Apps Script (Deploy > Manage deployments).
+const CONFIG = { API_URL: 'https://script.google.com/macros/s/AKfycbxuqU9NJM3CrcPgb2POq17hOznuSDdTpvq36XeRC8AWuI0l_TX_-YicKVqRgXFzGSwaDw/exec' };
+// Other ways to connect a phone, so this file never has to be edited:
+//  - open the app link with  #u=<web app link>  on the end (it is remembered, then removed from the address bar)
+//  - or just open the app and paste the link when it asks
+(function () {
+  try {
+    const m = location.hash.match(/[#&]u=([^&]+)/);
+    if (m) {
+      localStorage.setItem('zion.url', decodeURIComponent(m[1]));
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+    const saved = localStorage.getItem('zion.url');
+    if (saved) CONFIG.API_URL = saved;
+  } catch (e) {}
+})();
+/* ================================== */
+
+const LS = { server: 'zion.server', queue: 'zion.queue', pass: 'zion.pass', snooze: 'zion.snooze', rev: 'zion.rev' };
+const $ = (s) => document.querySelector(s);
+const pad = (n) => String(n).padStart(2, '0');
+const HOUR = 3600000, DAY = 86400000;
+const PREP_MIN = 20; // heads-up this many minutes before the projected feed
+
+function load(key, fallback) {
+  try { const v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; }
+  catch (e) { return fallback; }
+}
+function persist() {
+  try {
+    localStorage.setItem(LS.server, JSON.stringify(server));
+    localStorage.setItem(LS.queue, JSON.stringify(queue));
+    localStorage.setItem(LS.rev, rev);
+  } catch (e) {}
+}
+const uid = () =>
+  (window.crypto && crypto.randomUUID) ? crypto.randomUUID().slice(0, 12)
+  : Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g,
+  (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const tick = () => { try { navigator.vibrate && navigator.vibrate(12); } catch (e) {} };
+
+/* ---------- state ---------- */
+let server = load(LS.server, []);
+let queue = load(LS.queue, []);
+let snooze = load(LS.snooze, {});
+let pass = localStorage.getItem(LS.pass) || '';
+let rev = localStorage.getItem(LS.rev) || '';
+let hasLoaded = localStorage.getItem(LS.server) !== null;
+let syncing = false, lastError = '';
+let ui = null;
+let view = 'log';
+
+const NEEDS_SETUP = !CONFIG.API_URL || CONFIG.API_URL.indexOf('PASTE_') === 0;
+
+function applyOps(list, ops) {
+  const map = new Map(list.map((e) => [e.id, e]));
+  ops.forEach((op) => {
+    if (op.op === 'delete') map.delete(op.id);
+    else map.set(op.entry.id, Object.assign({}, map.get(op.entry.id) || {}, op.entry));
+  });
+  return Array.from(map.values());
+}
+
+/* ---------- sync ---------- */
+let busy = false, again = false;
+let serverProblem = ''; // set when the Google script itself is misconfigured, shown as a notice
+// sync()          : send waiting changes, or quietly ask whether anything new exists
+// sync(true)      : same, but always read the full log
+// sync('manual')  : full read with the Saving indicator (refresh button)
+async function sync(full) {
+  if (NEEDS_SETUP) { renderStatus(); return; }
+  if (!pass) { askPass(false); return; }
+  if (syncing) { if (full) again = true; return; }
+  syncing = true;
+  const sent = queue.slice();
+  busy = sent.length > 0 || full === 'manual';
+  renderStatus();
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 25000);
+  try {
+    const res = await fetch(CONFIG.API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ pass: pass, ops: sent, rev: (full || sent.length) ? '' : rev }),
+      signal: ctl.signal
+    });
+    const data = await res.json();
+    if (data.error === 'unauthorized') {
+      pass = ''; localStorage.removeItem(LS.pass);
+      syncing = false; busy = false; renderStatus(); askPass(true); return;
+    }
+    if (!data.ok) throw new Error(data.error || 'Server error');
+    if (!data.unchanged) { server = data.entries; rev = data.rev || ''; }
+    queue = queue.slice(sent.length);
+    hasLoaded = true; lastError = ''; serverProblem = '';
+    persist();
+  } catch (err) {
+    const msg = String(err && err.message || err);
+    lastError = msg;
+    if (err && err.name === 'SyntaxError') {
+      serverProblem = 'The Google script did not answer correctly. In Apps Script, check that the Web app is deployed with access set to Anyone, then try again.';
+    } else if (msg === 'passcode_not_set') {
+      serverProblem = 'The passcode in the Google script is missing or too short (use at least 6 characters). Change PASSCODE in Code.gs, then deploy a new version.';
+    } else if (!(err && err.name === 'AbortError') && !/fetch|network|load failed|internet/i.test(msg)) {
+      serverProblem = 'The Google script returned an error: ' + msg.slice(0, 120);
+    }
+  }
+  clearTimeout(timer);
+  syncing = false; busy = false;
+  render();
+  if ((queue.length && !lastError) || again) { again = false; sync(); }
+}
+
+function renderStatus() {
+  const pill = $('#pill'), txt = $('#pillText');
+  pill.className = 'pill glass';
+  if (NEEDS_SETUP) { pill.classList.add('off'); txt.textContent = 'Not connected'; }
+  else if (syncing && busy) { pill.classList.add('busy'); txt.textContent = queue.length ? 'Saving' : 'Syncing'; }
+  else if (lastError) { pill.classList.add('off'); txt.textContent = queue.length ? 'Offline, ' + queue.length + ' waiting' : 'Offline'; }
+  else if (queue.length) { pill.classList.add('busy'); txt.textContent = 'Saving'; }
+  else txt.textContent = 'Synced';
+}
+
+/* ---------- helpers ---------- */
+const painted = {};
+const P = (sel) => ({ set html(v) { if (painted[sel] !== v) { painted[sel] = v; $(sel).innerHTML = v; } } });
+const startOfDay = (ts) => { const d = new Date(ts); d.setHours(0, 0, 0, 0); return d.getTime(); };
+const dayStart = (offset) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - offset); return d.getTime(); };
+const fmtTime = (ts) => new Date(ts).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+function toInput(ts) {
+  const d = new Date(ts);
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+}
+function dur(ms) {
+  const m = Math.max(0, Math.round(ms / 60000));
+  if (m < 60) return m + 'm';
+  const h = Math.floor(m / 60), r = m % 60;
+  return h + 'h' + (r ? ' ' + r + 'm' : '');
+}
+function ago(ts) {
+  const m = Math.round((Date.now() - ts) / 60000);
+  return m < 1 ? 'just now' : dur(Date.now() - ts) + ' ago';
+}
+function dayLabel(ts) {
+  const diff = Math.round((startOfDay(Date.now()) - startOfDay(ts)) / DAY);
+  if (diff === 0) return 'Today';
+  if (diff === 1) return 'Yesterday';
+  return new Date(ts).toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'short' });
+}
+const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+const DIAPER_NAME = { urine: 'Urine', poop: 'Poop', both: 'Urine and poop' };
+const DIAPER_ICON = { urine: '&#x1F4A7;', poop: '&#x1F4A9;', both: '&#x1F4A7;&#x1F4A9;' };
+const mlOf = (e) => (e.type === 'feed' ? Number(e.amount_ml) || 0 : 0);
+const sumMl = (a) => a.reduce((s, e) => s + mlOf(e), 0);
+
+// Gaps between feeds that are real feeds (ignores top-ups under 30 minutes apart)
+function feedGaps(feedsAsc) {
+  const g = [];
+  for (let i = 1; i < feedsAsc.length; i++) {
+    const d = feedsAsc[i].ts - feedsAsc[i - 1].ts;
+    if (d >= 30 * 60000 && d <= 10 * HOUR) g.push(d);
+  }
+  return g;
+}
+const median = (a) => { const s = a.slice().sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
+const isNightTs = (ts) => { const h = new Date(ts).getHours(); return h >= 21 || h < 6; };
+function typicalGap(allAsc) {
+  const feeds = allAsc.filter((e) => e.type === 'feed' && e.ts >= Date.now() - 7 * DAY);
+  const g = feedGaps(feeds);
+  return g.length >= 4 ? median(g) : null;
+}
+// Projected gap after a feed. Uses past gaps that started at the same time of day (day or night)
+// when there are enough of them, otherwise the overall middle value. Matches Code.gs.
+function projectedGap(allAsc, fromTs) {
+  const feeds = allAsc.filter((e) => e.type === 'feed' && e.ts >= Date.now() - 7 * DAY);
+  const same = [];
+  for (let i = 1; i < feeds.length; i++) {
+    const d = feeds[i].ts - feeds[i - 1].ts;
+    if (d >= 30 * 60000 && d <= 10 * HOUR && isNightTs(feeds[i - 1].ts) === isNightTs(fromTs)) same.push(d);
+  }
+  return same.length >= 3 ? median(same) : typicalGap(allAsc);
+}
+const isSnoozed = (k) => (snooze[k] || 0) > Date.now();
+
+/* ---------- main render ---------- */
+function compute() {
+  const all = applyOps(server, queue).map((e) => Object.assign({}, e)).sort((a, b) => a.ts - b.ts);
+  let prevFeed = null;
+  all.forEach((e) => {
+    if (e.type === 'feed') { e._gap = prevFeed == null ? 0 : e.ts - prevFeed; prevFeed = e.ts; }
+  });
+  return { all: all, list: all.slice().reverse(), typical: typicalGap(all) };
+}
+
+function render() {
+  renderStatus();
+  P('#notice').html = NEEDS_SETUP
+    ? '<div class="notice glass" data-setup="1">Not connected to the Google Sheet yet. <b>Tap here</b> to paste the Web app link.</div>' : (serverProblem ? '<div class="notice glass">' + esc(serverProblem) + '</div>' : '');
+  const c = compute();
+  if (view === 'log') renderLog(c); else renderTrends(c);
+  checkAlarms(c);
+}
+
+function renderLog(c) {
+  const list = c.list, typical = c.typical;
+  const waiting = new Set(queue.filter((o) => o.op === 'save').map((o) => o.entry.id));
+  const lastFeed = list.find((e) => e.type === 'feed');
+  const lastDia = list.find((e) => e.type === 'diaper');
+
+  const proj = lastFeed ? projectedGap(c.all, lastFeed.ts) : null;
+  const dueAt = lastFeed && proj ? lastFeed.ts + proj : null;
+
+  // reminders and things that may have been forgotten
+  let banners = '';
+  if (hasLoaded) {
+    const since = lastFeed ? Date.now() - lastFeed.ts : 0;
+    const lateLimit = Math.max(2.5 * HOUR, (proj || 2.7 * HOUR) * 1.5);
+    if (lastFeed && since > lateLimit && !isSnoozed('feed')) {
+      banners += '<div class="banner glass"><div><b>No feed logged for ' + dur(since) + '</b>' +
+        '<span>Forgot to log one? You can set the time it really happened.</span></div>' +
+        '<div class="bb"><button class="go" data-act="addfeed">Add feed</button><button data-act="snooze" data-k="feed">Later</button></div></div>';
+    } else if (dueAt && Date.now() >= dueAt - PREP_MIN * 60000 && !isSnoozed('due')) {
+      const mins = Math.round((dueAt - Date.now()) / 60000);
+      banners += '<div class="banner glass info"><div><b>' + (mins > 0 ? 'Get ready: feed projected in ' + mins + 'm' : 'Projected feed time is here') + '</b>' +
+        '<span>Around ' + fmtTime(dueAt) + ', from the usual pattern. Prepare the milk now. Feed earlier if he asks.</span></div>' +
+        '<div class="bb"><button class="go" data-act="addfeed">Log feed</button><button data-act="snooze" data-k="due" data-m="30">Later</button></div></div>';
+    }
+    if (lastDia && Date.now() - lastDia.ts > 5 * HOUR && !isSnoozed('diaper')) {
+      banners += '<div class="banner glass"><div><b>No diaper change logged for ' + dur(Date.now() - lastDia.ts) + '</b>' +
+        '<span>Forgot to log one? You can set the time it really happened.</span></div>' +
+        '<div class="bb"><button class="go" data-act="adddia">Add change</button><button data-act="snooze" data-k="diaper">Later</button></div></div>';
+    }
+  }
+  P('#banners').html = banners;
+
+  // summary cards
+  let feedCls = 'val', feedHint = '&nbsp;';
+  if (lastFeed) {
+    const since = Date.now() - lastFeed.ts;
+    feedHint = esc(mlOf(lastFeed)) + ' ml at ' + fmtTime(lastFeed.ts);
+    if (proj) {
+      if (since > proj * 1.6) feedCls += ' over'; else if (since > proj * 1.25) feedCls += ' late';
+      feedHint += '<br>Next around ' + fmtTime(dueAt) + ' (usually every ' + dur(proj) + ')';
+    }
+  }
+  P('#sums').html =
+    '<div class="sum feed glass"><div class="lbl">Last feed</div>' +
+      '<div class="' + feedCls + '">' + (lastFeed ? ago(lastFeed.ts) : 'None yet') + '</div><div class="sm">' + feedHint + '</div></div>' +
+    '<div class="sum dia glass"><div class="lbl">Last diaper</div>' +
+      '<div class="val">' + (lastDia ? ago(lastDia.ts) : 'None yet') + '</div>' +
+      '<div class="sm">' + (lastDia ? (DIAPER_NAME[lastDia.diaper] || 'Diaper') + ' at ' + fmtTime(lastDia.ts) : '&nbsp;') + '</div></div>';
+
+  const t0 = startOfDay(Date.now());
+  const today = list.filter((e) => e.ts >= t0);
+  const nf = today.filter((e) => e.type === 'feed').length;
+  const nd = today.length - nf;
+  $('#today').textContent = 'Today so far: ' + sumMl(today) + ' ml, ' + plural(nf, 'feed', 'feeds') + ', ' + plural(nd, 'diaper', 'diapers');
+
+  // timeline
+  if (!list.length) {
+    P('#timeline').html = '<div class="empty">' + (hasLoaded ? 'No logs yet. Tap Feed or Diaper to start.' : 'Loading...') + '</div>';
+    return;
+  }
+  const gapLimit = Math.max(3 * HOUR, (typical || 2.5 * HOUR) * 2);
+  function rowHTML(e) {
+    let icon, title, sub = '', cls = 'dia', two = '', marker = '', pend = '';
+    if (e.type === 'feed') {
+      cls = 'feed'; icon = '&#x1F37C;'; title = mlOf(e) + ' ml';
+      if (e._gap) sub = dur(e._gap) + ' since last feed';
+      if (e.after === 'none') sub = (sub ? sub + ' - ' : '') + 'no diaper after';
+      else if (e.after) sub = (sub ? sub + ' - ' : '') + 'then ' + DIAPER_NAME[e.after].toLowerCase();
+      else if (Date.now() - e.ts < DAY) pend = '<span class="pend" data-follow="' + esc(e.id) + '">Diaper?</span>';
+      if (e._gap > gapLimit) {
+        const guess = Math.min(e.ts - e._gap + (typical || 2.5 * HOUR), e.ts - 15 * 60000);
+        marker = '<button class="gap" data-gap="' + guess + '"><b>' + dur(e._gap) + ' between feeds.</b> Missed one? Tap to add it</button>';
+      }
+    } else {
+      icon = DIAPER_ICON[e.diaper] || '&#x1F4A7;';
+      title = DIAPER_NAME[e.diaper] || 'Diaper';
+      if (e.diaper === 'both') two = ' two';
+    }
+    if (e.note) sub = sub ? sub + ' - ' + e.note : e.note;
+    return '<button class="row" data-id="' + esc(e.id) + '">' +
+      '<div class="ic ' + cls + two + '">' + icon + '</div>' +
+      '<div class="main"><div class="t">' + esc(title) + pend + '</div>' + (sub ? '<div class="s">' + esc(sub) + '</div>' : '') + '</div>' +
+      '<div class="when">' + fmtTime(e.ts) + (waiting.has(e.id) ? '<span class="wait" title="Not saved to the sheet yet"></span>' : '') + '</div></button>' + marker;
+  }
+  let html = '', curDay = null, group = [];
+  const flush = () => {
+    if (!group.length) return;
+    const gf = group.filter((e) => e.type === 'feed').length;
+    html += '<div class="day"><b>' + esc(dayLabel(group[0].ts)) + '</b><span>' + sumMl(group) + ' ml, ' +
+      plural(gf, 'feed', 'feeds') + ', ' + plural(group.length - gf, 'diaper', 'diapers') + '</span></div>';
+    html += '<div class="list glass">' + group.map(rowHTML).join('') + '</div>';
+    group = [];
+  };
+  list.forEach((e) => {
+    const k = startOfDay(e.ts);
+    if (curDay !== null && k !== curDay) flush();
+    curDay = k; group.push(e);
+  });
+  flush();
+  P('#timeline').html = html;
+}
+
+function bars(vals, labels, cls, todayIdx) {
+  const max = Math.max.apply(null, vals.concat([1]));
+  return '<div class="bars">' + vals.map((v, i) =>
+    '<div class="bcol"><div class="bval">' + (v || '') + '</div><div class="pb ' + cls + (i === todayIdx ? ' today' : '') +
+    '" style="height:' + Math.max(3, Math.round(v / max * 78)) + '%"></div><div class="blab' + (i === todayIdx ? ' today' : '') + '">' + labels[i] + '</div></div>').join('') + '</div>';
+}
+
+function renderTrends(c) {
+  const all = c.all, now = Date.now();
+  if (!all.length) {
+    P('#viewTrends').html = '<div class="empty">' + (hasLoaded ? 'Trends will show up after a few logs.' : 'Loading...') + '</div>';
+    return;
+  }
+  const last24 = all.filter((e) => e.ts >= now - DAY);
+  const prev24 = all.filter((e) => e.ts >= now - 2 * DAY && e.ts < now - DAY);
+  const feeds24 = last24.filter((e) => e.type === 'feed');
+  const ml24 = sumMl(last24), mlPrev = sumMl(prev24);
+  const gaps = feedGaps(feeds24);
+  const avgGap = gaps.length ? gaps.reduce((a, b) => a + b, 0) / gaps.length : 0;
+  const longest = gaps.length ? Math.max.apply(null, gaps) : 0;
+  const wet = last24.filter((e) => e.type === 'diaper' && (e.diaper === 'urine' || e.diaper === 'both')).length;
+  const dirty = last24.filter((e) => e.type === 'diaper' && (e.diaper === 'poop' || e.diaper === 'both')).length;
+  const perFeed = feeds24.length ? Math.round(ml24 / feeds24.length) : 0;
+
+  const answered = all.filter((e) => e.type === 'feed' && e.after && e.ts >= now - 7 * DAY);
+  let afterCard = '';
+  if (answered.length) {
+    const cnt = (k) => answered.filter((e) => e.after === k).length;
+    const delays = [];
+    answered.forEach((e) => {
+      const d = all.find((x) => x.type === 'diaper' && x.link === e.id);
+      if (d && d.ts > e.ts) delays.push(d.ts - e.ts);
+    });
+    afterCard = '<div class="card glass"><h3>After a feed, last 7 days</h3>' +
+      '<div class="stats"><div class="stat"><b>' + cnt('urine') + '</b><span>Urine</span></div>' +
+      '<div class="stat"><b>' + cnt('poop') + '</b><span>Poop</span></div>' +
+      '<div class="stat"><b>' + cnt('both') + '</b><span>Both</span></div></div>' +
+      '<div class="cmp" style="margin-top:10px">' + cnt('none') + ' of ' + answered.length + ' feeds had no diaper change' +
+      (delays.length ? '. A change usually comes about ' + dur(median(delays)) + ' after the feed.' : '.') + '</div></div>';
+  }
+
+  const offs = [6, 5, 4, 3, 2, 1, 0];
+  const labels = offs.map((o) => o === 0 ? 'Today' : new Date(dayStart(o)).toLocaleDateString([], { weekday: 'short' }));
+  const diaDays = offs.map((o) => all.filter((e) => e.type === 'diaper' && e.ts >= dayStart(o) && (o === 0 || e.ts < dayStart(o - 1))).length);
+  const fixMl = offs.map((o) => sumMl(all.filter((e) => e.ts >= dayStart(o) && (o === 0 || e.ts < dayStart(o - 1)))));
+
+  P('#viewTrends').html =
+    '<div class="card glass"><h3>Last 24 hours</h3>' +
+      '<div class="bignum">' + ml24 + '<small>ml</small></div>' +
+      '<div class="cmp">' + (mlPrev ? 'The 24 hours before: ' + mlPrev + ' ml' : 'Not enough earlier data to compare yet') + '</div>' +
+      '<div class="stats">' +
+        '<div class="stat"><b>' + feeds24.length + '</b><span>Feeds</span></div>' +
+        '<div class="stat"><b>' + (perFeed ? perFeed + ' ml' : '-') + '</b><span>Avg per feed</span></div>' +
+        '<div class="stat"><b>' + (avgGap ? dur(avgGap) : '-') + '</b><span>Avg between</span></div>' +
+        '<div class="stat"><b>' + (longest ? dur(longest) : '-') + '</b><span>Longest gap</span></div>' +
+        '<div class="stat"><b>' + wet + '</b><span>Wet diapers</span></div>' +
+        '<div class="stat"><b>' + dirty + '</b><span>Dirty diapers</span></div>' +
+      '</div></div>' +
+    '<div class="card glass"><h3>Milk per day</h3>' + bars(fixMl, labels, '', 6) + '</div>' +
+    '<div class="card glass"><h3>Diapers per day</h3>' + bars(diaDays, labels, 'dia', 6) + '</div>' + afterCard;
+}
+
+function setView(v) {
+  view = v;
+  document.querySelectorAll('#seg button').forEach((b) => b.classList.toggle('on', b.dataset.view === v));
+  $('#viewLog').hidden = v !== 'log';
+  $('#viewTrends').hidden = v !== 'trends';
+  render();
+  window.scrollTo(0, 0);
+}
+
+/* ---------- toast ---------- */
+let toastTimer;
+function toast(text, actionLabel, action) {
+  $('#toastText').textContent = text;
+  const b = $('#toastBtn');
+  b.textContent = actionLabel || '';
+  b.style.display = actionLabel ? '' : 'none';
+  b.onclick = () => { $('#toast').classList.remove('on'); if (action) action(); };
+  $('#toast').classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('#toast').classList.remove('on'), actionLabel ? 6000 : Math.max(2800, text.length * 60));
+}
+
+/* ---------- in-app sound (plays while the app is open) ---------- */
+let audioCtx = null;
+function unlockAudio() {
+  try {
+    if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  } catch (e) {}
+}
+['pointerdown', 'keydown'].forEach((ev) => document.addEventListener(ev, unlockAudio, { passive: true }));
+
+function chime(strong) {
+  try {
+    if (navigator.vibrate) navigator.vibrate(strong ? [200, 100, 200, 100, 300] : [150]);
+    if (!audioCtx || audioCtx.state !== 'running') return false;
+    (strong ? [784, 988, 1175, 988, 1175] : [659, 880]).forEach((f, i) => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t = audioCtx.currentTime + i * 0.28;
+      o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.25, t + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.26);
+      o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + 0.3);
+    });
+    return true;
+  } catch (e) { return false; }
+}
+
+// Heads-up while the app is open: once at the prepare time, once at the projected feed time.
+let chimed = load('zion.chimed', {});
+function checkAlarms(c) {
+  if (document.hidden || !hasLoaded) return;
+  const lastFeed = c.list.find((e) => e.type === 'feed');
+  if (!lastFeed) return;
+  const proj = projectedGap(c.all, lastFeed.ts);
+  if (!proj) return;
+  const dueAt = lastFeed.ts + proj, now = Date.now();
+  const key = lastFeed.id + ':' + lastFeed.ts;
+  if (chimed.key !== key) chimed = { key: key };
+  let stage = null;
+  if (now >= dueAt + 30 * 60000) stage = null;
+  else if (now >= dueAt) stage = 'due';
+  else if (now >= dueAt - PREP_MIN * 60000) stage = 'prep';
+  if (!stage || chimed[stage]) return;
+  chimed[stage] = true;
+  if (stage === 'due') chimed.prep = true;
+  try { localStorage.setItem('zion.chimed', JSON.stringify(chimed)); } catch (e) {}
+  chime(stage === 'due');
+  toast(stage === 'prep' ? 'Get the milk ready. Feed projected around ' + fmtTime(dueAt)
+                         : 'Feed time. Projected around ' + fmtTime(dueAt),
+        'Log feed', () => startSheet('feed'));
+}
+
+/* ---------- changes ---------- */
+function saveEntry(entry) { queue.push({ op: 'save', entry: entry }); persist(); tick(); render(); sync(); }
+function commitOps(ops) { queue = queue.concat(ops); persist(); tick(); render(); sync(); }
+function deleteEntry(id) { queue.push({ op: 'delete', id: id }); persist(); render(); sync(); }
+function findEntry(id) { return applyOps(server, queue).find((e) => e.id === id); }
+
+/* ---------- sheet ---------- */
+function openSheet() { $('#scrim').classList.add('on'); $('#sheet').classList.add('on'); }
+function closeSheet() {
+  $('#scrim').classList.remove('on'); $('#sheet').classList.remove('on'); ui = null;
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+}
+$('#scrim').addEventListener('click', closeSheet);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
+
+function timeBlock(label) {
+  const picks = [['Now', 0], ['10 min ago', 10], ['30 min ago', 30], ['1 hr ago', 60], ['2 hr ago', 120], ['3 hr ago', 180]];
+  return '<label>' + (label || 'When') + '</label><input type="datetime-local" id="fTime" value="' + toInput(ui.ts) + '">' +
+    '<div class="ago">' + picks.map((p) => '<button type="button" data-ago="' + p[1] + '">' + p[0] + '</button>').join('') + '</div>';
+}
+function readTime() {
+  const ts = new Date($('#fTime').value).getTime();
+  return isNaN(ts) ? null : ts;
+}
+
+function startSheet(type, entry, presetTs) {
+  ui = entry
+    ? { type: entry.type, id: entry.id, ts: entry.ts, amount: mlOf(entry), diaper: entry.diaper || '', note: entry.note || '', after: entry.after || '', link: entry.link || '', edit: true }
+    : { type: type, id: null, ts: presetTs || Date.now(), amount: 0, diaper: '', note: '', after: '', link: '', edit: false };
+  if (ui.type === 'feed') feedSheet(); else diaperSheet();
+  openSheet();
+}
+
+function wireCommon() {
+  document.querySelectorAll('[data-ago]').forEach((b) => {
+    b.onclick = () => { $('#fTime').value = toInput(Date.now() - Number(b.dataset.ago) * 60000); };
+  });
+  const del = $('#fDel');
+  if (del) {
+    let armed = false;
+    del.onclick = () => {
+      if (!armed) {
+        armed = true; del.textContent = 'Tap again to delete'; del.classList.add('sure');
+        setTimeout(() => { armed = false; del.textContent = 'Delete this log'; del.classList.remove('sure'); }, 3000);
+        return;
+      }
+      const old = findEntry(ui.id);
+      deleteEntry(ui.id); closeSheet();
+      toast('Log deleted', 'Undo', () => { if (old) saveEntry(old); });
+    };
+  }
+}
+
+function feedSheet() {
+  $('#sheet').innerHTML =
+    '<div class="grab"></div><h2>' + (ui.edit ? 'Edit feed' : 'Log feed') + '</h2>' +
+    timeBlock() +
+    '<label>Milk</label><div class="amt"><input id="fAmt" type="number" inputmode="numeric" min="0" max="500" placeholder="0" value="' + (ui.amount || '') + '"><span>ml</span></div>' +
+    '<div class="chips">' + [10, 20, 30, 40, 60].map((n) => '<button class="chip" data-add="' + n + '">+' + n + '</button>').join('') +
+    '<button class="chip clear" id="fClear">Clear</button></div>' +
+    '<p class="hint">Tap the buttons to add up, for example 20 then 30 makes 50 ml.</p>' +
+    '<label>Note (optional)</label><input type="text" id="fNote" maxlength="200" value="' + esc(ui.note) + '">' +
+    (ui.edit ? '<label>Diaper after this feed</label><button class="ghost pick" id="fAfter" type="button">' + afterText(ui.after) + '</button>' : '') +
+    '<button class="primary" id="fSave">' + (ui.edit ? 'Save changes' : 'Log feed') + '</button>' +
+    (ui.edit ? '<button class="danger" id="fDel">Delete this log</button>' : '');
+  wireCommon();
+  const amt = $('#fAmt');
+  document.querySelectorAll('[data-add]').forEach((b) => {
+    b.onclick = () => { amt.value = (Number(amt.value) || 0) + Number(b.dataset.add); };
+  });
+  $('#fClear').onclick = () => { amt.value = ''; amt.focus(); };
+  if (ui.edit) $('#fAfter').onclick = () => { const id = ui.id; closeSheet(); afterSheet(id); };
+  $('#fSave').onclick = () => {
+    const ts = readTime(), val = Number(amt.value);
+    if (ts == null) return toast('Check the time');
+    if (!(val > 0)) return toast('Enter the milk amount in ml');
+    const entry = { id: ui.id || uid(), ts: ts, type: 'feed', amount_ml: val, diaper: '', after: ui.after || '', link: '', note: $('#fNote').value.trim() };
+    const isNew = !ui.edit;
+    saveEntry(entry); closeSheet();
+    if (isNew) afterSheet(entry.id); else toast('Changes saved');
+  };
+}
+
+function diaperSheet() {
+  const types = ['urine', 'poop', 'both'].map((k) =>
+    '<button class="type' + (ui.diaper === k ? ' sel' : '') + '" data-d="' + k + '"><i>' + DIAPER_ICON[k] + '</i>' +
+    (k === 'urine' ? 'Urine' : k === 'poop' ? 'Poop' : 'Both') + '</button>').join('');
+  $('#sheet').innerHTML =
+    '<div class="grab"></div><h2>' + (ui.edit ? 'Edit diaper change' : 'Diaper change') + '</h2>' +
+    (ui.edit ? '' : '<p class="hint">Set the time if needed, then tap what was in the diaper. It saves right away.</p>') +
+    timeBlock() +
+    '<label>What was it</label><div class="types">' + types + '</div>' +
+    '<label>Note (optional)</label><input type="text" id="fNote" maxlength="200" value="' + esc(ui.note) + '">' +
+    (ui.edit ? '<button class="primary dia" id="fSave">Save changes</button><button class="danger" id="fDel">Delete this log</button>' : '');
+  wireCommon();
+  const commit = (kind) => {
+    const ts = readTime();
+    if (ts == null) return toast('Check the time');
+    const entry = { id: ui.id || uid(), ts: ts, type: 'diaper', amount_ml: '', diaper: kind, after: '', link: ui.link || '', note: $('#fNote').value.trim() };
+    const isNew = !ui.edit;
+    saveEntry(entry); closeSheet();
+    toast(isNew ? DIAPER_NAME[kind] + ' logged' : 'Changes saved', isNew ? 'Undo' : '', () => deleteEntry(entry.id));
+  };
+  document.querySelectorAll('[data-d]').forEach((b) => {
+    b.onclick = () => {
+      if (!ui.edit) return commit(b.dataset.d);
+      ui.diaper = b.dataset.d;
+      document.querySelectorAll('[data-d]').forEach((x) => x.classList.toggle('sel', x === b));
+    };
+  });
+  if (ui.edit) $('#fSave').onclick = () => {
+    if (!ui.diaper) return toast('Pick urine, poop or both');
+    commit(ui.diaper);
+  };
+}
+
+function afterText(v) {
+  return v === 'none' ? 'No diaper change' : v ? DIAPER_NAME[v] : 'Not answered yet (tap to answer)';
+}
+
+// Asked after every feed. Can be skipped and answered later from the log.
+function afterSheet(feedId) {
+  const feed = findEntry(feedId);
+  if (!feed) return;
+  const linked = applyOps(server, queue).find((e) => e.type === 'diaper' && e.link === feedId);
+  ui = { type: 'after', feedId: feedId, ts: linked ? linked.ts : Date.now() };
+  const opts = [['urine', 'Urine'], ['poop', 'Poop'], ['both', 'Both'], ['none', 'Nothing']];
+  $('#sheet').innerHTML =
+    '<div class="grab"></div><h2>' + (feed.after ? 'Diaper after this feed' : 'Feed saved') + '</h2>' +
+    '<p class="hint">' + mlOf(feed) + ' ml at ' + fmtTime(feed.ts) + '. Did he have a diaper change after?</p>' +
+    '<div class="types two" style="margin-top:14px">' + opts.map((o) =>
+      '<button class="type' + (feed.after === o[0] ? ' sel' : '') + '" data-a="' + o[0] + '"><i>' +
+      (o[0] === 'none' ? '&#x2705;' : DIAPER_ICON[o[0]]) + '</i>' + o[1] + '</button>').join('') + '</div>' +
+    timeBlock('Diaper time') +
+    '<button class="ghost wide" id="fLater" type="button">' + (feed.after ? 'Cancel' : 'Ask me later') + '</button>';
+  wireCommon();
+  document.querySelectorAll('[data-a]').forEach((b) => {
+    b.onclick = () => {
+      const ts = readTime();
+      if (ts == null) return toast('Check the time');
+      answerAfter(feedId, b.dataset.a, ts);
+    };
+  });
+  $('#fLater').onclick = closeSheet;
+  openSheet();
+}
+
+function answerAfter(feedId, kind, ts) {
+  const feed = findEntry(feedId);
+  if (!feed) return closeSheet();
+  const linked = applyOps(server, queue).find((e) => e.type === 'diaper' && e.link === feedId);
+  const ops = [{ op: 'save', entry: Object.assign({}, feed, { after: kind }) }];
+  let msg;
+  if (kind === 'none') {
+    if (linked) ops.push({ op: 'delete', id: linked.id });
+    msg = 'Saved: no diaper change';
+  } else {
+    ops.push({ op: 'save', entry: linked
+      ? Object.assign({}, linked, { diaper: kind, ts: ts })
+      : { id: uid(), ts: ts, type: 'diaper', amount_ml: '', diaper: kind, after: '', link: feedId, note: '' } });
+    msg = DIAPER_NAME[kind] + ' logged';
+  }
+  commitOps(ops); closeSheet(); toast(msg);
+}
+
+function openUrlSheet() {
+  ui = { type: 'url' };
+  $('#sheet').innerHTML =
+    '<div class="grab"></div><h2>Connect to the Google Sheet</h2>' +
+    '<p class="hint">Paste the Web app link from Apps Script. It starts with https://script.google.com/macros/s/ and ends with /exec. It is kept on this phone only.</p>' +
+    '<label>Web app link</label><input type="text" id="fUrl" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false">' +
+    '<button class="primary" id="fSave">Connect</button>';
+  const go = () => {
+    const v = $('#fUrl').value.trim();
+    if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(v)) return toast('That does not look like the Web app link. It should end with /exec');
+    try { localStorage.setItem('zion.url', v); } catch (e) {}
+    location.reload();
+  };
+  $('#fSave').onclick = go;
+  $('#fUrl').addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+  openSheet();
+  setTimeout(() => { const i = $('#fUrl'); if (i) i.focus(); }, 320);
+}
+
+// Ask for the passcode once nothing else is open, so it never fights with a sheet the person is using.
+let passTimer = null;
+function askPass(wrong) {
+  clearTimeout(passTimer);
+  passTimer = setTimeout(function again() {
+    if (pass || (ui && ui.type === 'pass')) return;
+    if ($('#sheet').classList.contains('on')) { passTimer = setTimeout(again, 1000); return; }
+    openPass(wrong);
+  }, 450);
+}
+
+function openPass(wrong) {
+  if ($('#sheet').classList.contains('on') && ui && ui.type === 'pass') return;
+  ui = { type: 'pass' };
+  $('#sheet').innerHTML =
+    '<div class="grab"></div><h2>Enter passcode</h2>' +
+    '<p class="hint">' + (wrong
+      ? 'That passcode was not accepted. Check it and try again. Anything you logged is still saved on this phone.'
+      : 'Use the passcode from the Google script. Every phone uses the same one. It is kept on this phone only.') + '</p>' +
+    '<label>Passcode</label><div style="display:flex;gap:8px">' +
+    '<input type="password" id="fPass" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">' +
+    '<button class="ghost" id="fShow" type="button">Show</button></div>' +
+    '<button class="primary" id="fSave">Continue</button>';
+  const go = () => {
+    const v = $('#fPass').value.trim();
+    if (!v) return;
+    pass = v; localStorage.setItem(LS.pass, v);
+    closeSheet(); sync(true);
+  };
+  $('#fSave').onclick = go;
+  $('#fShow').onclick = () => {
+    const i = $('#fPass'), show = i.type === 'password';
+    i.type = show ? 'text' : 'password';
+    $('#fShow').textContent = show ? 'Hide' : 'Show';
+  };
+  $('#fPass').addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+  openSheet();
+  setTimeout(() => { const i = $('#fPass'); if (i) i.focus(); }, 320);
+}
+
+/* ---------- events ---------- */
+$('#addFeed').onclick = () => startSheet('feed');
+$('#addDia').onclick = () => startSheet('diaper');
+$('#pill').onclick = () => {
+  if (NEEDS_SETUP) return openUrlSheet();
+  if (!pass) return openPass(false);
+  if (serverProblem) return toast(serverProblem);
+  if (lastError) return toast('No connection to the Google Sheet. Logs are saved on this phone and will be sent as soon as it is back.');
+  toast(queue.length ? queue.length + ' waiting to be sent' : 'Everything is saved to the Google Sheet');
+};
+$('#refresh').onclick = () => { lastError = ''; sync('manual'); };
+$('#seg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setView(b.dataset.view); });
+$('#timeline').addEventListener('click', (e) => {
+  const pend = e.target.closest('.pend');
+  if (pend) return afterSheet(pend.dataset.follow);
+  const gap = e.target.closest('.gap');
+  if (gap) return startSheet('feed', null, Number(gap.dataset.gap));
+  const row = e.target.closest('.row');
+  if (!row) return;
+  const entry = findEntry(row.dataset.id);
+  if (entry) startSheet(entry.type, entry);
+});
+$('#banners').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.act === 'addfeed') startSheet('feed');
+  else if (b.dataset.act === 'adddia') startSheet('diaper');
+  else if (b.dataset.act === 'snooze') {
+    snooze[b.dataset.k] = Date.now() + (Number(b.dataset.m) || 60) * 60000;
+    try { localStorage.setItem(LS.snooze, JSON.stringify(snooze)); } catch (err) {}
+    render();
+  }
+});
+$('#notice').addEventListener('click', (e) => { if (e.target.closest('[data-setup]')) openUrlSheet(); });
+window.addEventListener('online', () => sync(true));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { render(); sync(true); } });
+
+// Update the "x ago" texts right on the minute
+function tickMinute() {
+  if (!document.hidden) render();
+  setTimeout(tickMinute, 60000 - (Date.now() % 60000) + 50);
+}
+setTimeout(tickMinute, 60000 - (Date.now() % 60000) + 50);
+
+// Quiet check for changes from other phones every 5 seconds while the app is open.
+// It is a very small request unless something changed. Every 12th check reads everything as a safety net.
+let pollN = 0;
+setInterval(() => {
+  if (document.hidden || NEEDS_SETUP || !pass) return;
+  pollN++;
+  if (lastError && pollN % 3) return; // slow down while offline
+  sync(pollN % 12 === 0);
+}, 5000);
+
+// Instant open and offline use
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+render();
+sync();
+if (NEEDS_SETUP) setTimeout(openUrlSheet, 400);
+</script>
+</body>
+</html>
