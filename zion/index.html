@@ -240,9 +240,9 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .sum .next.over{color:#fff;background:var(--bad)}
 #timeline{flex:1;min-height:0;padding-bottom:8px}
 #viewTrends{padding-top:6px;padding-bottom:8px}
-.group .day{position:sticky;top:0;z-index:3;margin:0;padding:8px 4px 6px;
-  background:linear-gradient(var(--bg-top, rgba(240,244,255,.92)),rgba(240,244,255,0));}
-.group:first-child .day{padding-top:12px}
+.group .day{position:sticky;top:0;z-index:3;margin:8px 0 6px;padding:6px 12px;border-radius:12px;
+  background:var(--glass-strong);border:1px solid var(--glass-edge);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%)}
+.group:first-child .day{padding-top:6px}
 .row{align-items:flex-start;padding:8px 12px;gap:10px}
 .row .ic{margin-top:1px;width:38px;height:38px;border-radius:12px}
 .row .main .dt{font-weight:700;font-size:15px}
@@ -282,6 +282,66 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .row .d{font-size:12.5px;color:var(--muted);line-height:1.35}
 .row .d b{color:var(--feed)}
 .row .d .more{margin:0;padding:1px 8px;font-size:12px}
+
+/* ===== final layout: status card, square icon boxes, floating buttons ===== */
+.statcard{flex:none;display:grid;grid-template-columns:1fr 150px;border-radius:22px;overflow:hidden;
+  background:var(--glass);border:1px solid var(--glass-edge);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);margin-bottom:2px}
+.statcard .lft{padding:10px 14px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.statcard .it .k{font-size:10.5px;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);font-weight:700}
+.statcard .it .a{font-size:19px;font-weight:800;margin-top:1px;white-space:nowrap}
+.statcard .it.f .a{color:var(--feed)}.statcard .it.d .a{color:var(--dia)}
+.statcard .it .s{font-size:12px;color:var(--muted)}
+.statcard .sp{height:1px;background:var(--sep);margin:8px 0}
+.statcard .rgt{border-left:1px solid var(--sep);display:flex;align-items:center;justify-content:center;padding:8px 4px}
+.tw{display:flex;flex-direction:column;align-items:center;gap:4px}
+.tw .ring{width:104px;height:104px;position:relative}
+.tw .ring svg{width:104px;height:104px;transform:rotate(-90deg)}
+.tw .ring circle{fill:none;stroke-width:8}
+.tw .ring .bg{stroke:var(--sep)}
+.tw .ring .fg{stroke:var(--feed);stroke-linecap:round;stroke-dasharray:314;stroke-dashoffset:0;transition:stroke-dashoffset .9s linear}
+.tw.o .ring .fg{stroke:#ff9f0a}.tw.r .ring .fg{stroke:var(--bad)}
+.tw .in2{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.tw .lb2{font-size:10px;letter-spacing:.5px;text-transform:uppercase;font-weight:700;color:var(--muted);text-align:center;line-height:1.1}
+.tw .tm2{font-size:20px;font-weight:800;letter-spacing:-.4px;font-variant-numeric:tabular-nums}
+.tw.o .lb2,.tw.o .tm2{color:#ff9f0a}.tw.r .lb2,.tw.r .tm2{color:var(--bad)}
+.tw .at{font-size:12.5px;color:var(--muted);text-align:center}.tw .at b{color:var(--feed)}
+.tw.o .at b{color:#ff9f0a}.tw.r .at b{color:var(--bad)}
+/* rows */
+.row{padding:9px 10px 10px}
+.row .t{margin-bottom:7px;padding:0 2px}
+.ic3{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:8px}
+.sq{height:76px;border-radius:15px;border:1.5px solid var(--sep);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.1;text-align:center}
+.sq .e{font-size:27px}.sq .v{font-size:13.5px;font-weight:700}.sq .x{font-size:11px;font-weight:600;opacity:.85}
+.sq.milk.on{border-color:var(--feed);background:var(--feed-soft);color:var(--feed)}
+.sq.poop.on{border-color:#d08a2e;background:rgba(255,170,60,.18);color:#b86a00}
+.sq.urine.on{border-color:#2a8fc0;background:rgba(70,170,255,.16);color:#0a7fc0}
+.sq.off{background:transparent;color:var(--muted)}.sq.off .e{opacity:.3;filter:grayscale(1)}
+.sq.ask{border:1.5px dashed #e0912a;background:rgba(224,145,42,.10);color:#c77800}
+.sq:active{transform:scale(.97)}
+.row .d{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:7px;padding:0 2px;font-size:12.5px;color:var(--muted);line-height:1.3}
+.row .d b{color:var(--feed)}
+.row .d .more{flex:none;margin:0;padding:2px 9px;font-size:12px;font-weight:700;color:var(--feed);border:1px solid var(--feed);border-radius:8px;background:none}
+/* floating buttons */
+.fab{position:fixed;left:0;right:0;bottom:0;z-index:6;pointer-events:none;padding:0 14px calc(12px + env(safe-area-inset-bottom))}
+.fab .in{max-width:532px;margin:0 auto;display:flex;gap:10px;padding:7px;border-radius:28px;pointer-events:auto;
+  background:var(--glass-strong);border:1px solid var(--glass-edge);-webkit-backdrop-filter:blur(26px) saturate(190%);backdrop-filter:blur(26px) saturate(190%);
+  box-shadow:0 10px 30px rgba(0,0,0,.28)}
+#timeline{padding-bottom:108px}#viewTrends{padding-bottom:108px}
+.app{padding-bottom:0}
+.toast{bottom:calc(100px + env(safe-area-inset-bottom))}
+/* pop-up fits the screen, nothing moves sideways */
+.sheet{overflow-x:hidden;max-width:100%;overflow-y:auto}
+.ago{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;overflow:visible}
+.ago button{padding:9px 0;font-size:13.5px;border-radius:12px;text-align:center}
+.chips{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.chip{padding:10px 0;font-size:14px;text-align:center}
+.at4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.atile{border:2px solid transparent;border-radius:18px;height:92px;min-width:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:inherit;color:inherit;background:var(--fill)}
+.atile i{font-style:normal;font-size:26px;line-height:1;white-space:nowrap;letter-spacing:-4px}.atile b{font-size:13.5px}
+.atile.poop{background:rgba(255,170,60,.18)}.atile.urine{background:rgba(70,170,255,.18)}.atile.both{background:rgba(120,120,255,.16)}
+.atile.sel{border-color:var(--feed)}.atile:active{transform:scale(.96)}
+.tdet{margin-top:12px}.tdet summary{font-size:13.5px;color:var(--muted);padding:4px 0;list-style:none}
+.tdet summary::-webkit-details-marker{display:none}
 </style>
 </head>
 <body>
@@ -306,17 +366,18 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 
   <div id="viewLog" class="pane">
     <div id="banners"></div>
-    <div class="sums" id="sums"></div>
+    <div class="statcard" id="sums"></div>
     <div id="timeline" class="scroll"></div>
   </div>
 
   <div id="viewTrends" class="pane scroll" hidden></div>
 
-  <div class="bar"><div class="in glass">
-    <button class="big feed" id="addFeed">&#x1F37C; Feed</button>
-    <button class="big dia" id="addDia">&#x1F4A7; Diaper</button>
-  </div></div>
 </div>
+
+<div class="fab"><div class="in">
+  <button class="big feed" id="addFeed">&#x1F37C; Feed</button>
+  <button class="big dia" id="addDia">&#x1F4A7; Diaper</button>
+</div></div>
 
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
@@ -347,6 +408,9 @@ const $ = (s) => document.querySelector(s);
 const pad = (n) => String(n).padStart(2, '0');
 const HOUR = 3600000, DAY = 86400000;
 const PREP_MIN = 20; // heads-up this many minutes before the projected feed
+// Feeds are planned every 2.5 hours (150 minutes). Change this number to change the interval.
+// Set it to 0 to go back to the automatic average of Zion's own recent gaps.
+const FIXED_GAP_MIN = 150;
 
 function load(key, fallback) {
   try { const v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; }
@@ -509,6 +573,7 @@ function typicalGap(allAsc) {
 // Projected gap after a feeding: the middle of the last 8 gaps that began at the same time of day
 // (day or night) when there are at least 3, otherwise the middle of the last 10 gaps. Matches Code.gs.
 function projectedGap(allAsc, fromTs) {
+  if (FIXED_GAP_MIN > 0) return FIXED_GAP_MIN * 60000;
   const feeds = allAsc.filter((e) => e.type === 'feed' && e.ts >= Date.now() - 7 * DAY);
   const st = sessionStarts(feeds), same = [];
   for (let i = 1; i < st.length; i++) {
@@ -546,6 +611,25 @@ function render() {
   checkAlarms(c);
 }
 
+let T = { due: null, proj: null };
+const hms = (ms) => {
+  const t = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), sec = t % 60;
+  return h ? h + ':' + pad(m) + ':' + pad(sec) : m + ':' + pad(sec);
+};
+// Runs every second. It works from the real clock and the saved feed times only,
+// so reopening or refreshing the app never restarts it.
+function updateTimer() {
+  const val = $('#tmVal'); if (!val || !T.due) return;
+  const left = T.due - Date.now();
+  const stage = left > PREP_MIN * 60000 ? 'n' : (left > 0 ? 'o' : 'r');
+  const wrap = $('#tmWrap'); if (wrap.className !== 'tw ' + stage) wrap.className = 'tw ' + stage;
+  $('#tmLb').textContent = stage === 'n' ? 'Next feed' : (stage === 'o' ? 'Milk ready' : 'Overdue');
+  val.textContent = left > 0 ? hms(left) : '+' + hms(-left);
+  $('#tmAt').innerHTML = (stage === 'r' ? 'was due ' : 'at ') + '<b>' + fmtTime(T.due) + '</b>';
+  const frac = left > 0 && T.proj ? Math.min(1, left / T.proj) : 1;
+  $('#tmRing').style.strokeDashoffset = String(314 * (1 - frac));
+}
+setInterval(() => { if (!document.hidden) updateTimer(); }, 1000);
 function renderLog(c) {
   const list = c.list, typical = c.typical;
   const waiting = new Set(queue.filter((o) => o.op === 'save').map((o) => o.entry.id));
@@ -575,27 +659,21 @@ function renderLog(c) {
         '<div class="bb"><button class="go" data-act="adddia">Add change</button><button data-act="snooze" data-k="diaper">Later</button></div></div>';
     }
   }
-  P('#banners').html = banners;
+  P('#banners').html = ''; // the countdown card shows get-ready and overdue; no extra banners
 
-  // summary cards: when it was, how long ago, and a clear countdown to the next feed
-  let feedCls = 'val', feedHint = '&nbsp;', nextChip = '';
-  if (lastFeed) {
-    const since = Date.now() - feedStart;
-    feedHint = fmtDate(lastFeed.ts) + ' &middot; ' + fmtTime(lastFeed.ts) + '<br>Milk &middot; ' + esc(mlOf(lastFeed)) + ' ml';
-    if (dueAt) {
-      const left = dueAt - Date.now();
-      if (since > proj * 1.6) feedCls += ' over'; else if (since > proj * 1.25) feedCls += ' late';
-      if (left > PREP_MIN * 60000) nextChip = '<div class="next">Next ' + fmtTime(dueAt) + ' &middot; in ' + dur(left) + '</div>';
-      else if (left > 0) nextChip = '<div class="next soon">Milk time ' + fmtTime(dueAt) + ' &middot; ' + dur(left) + '</div>';
-      else nextChip = '<div class="next over">Overdue ' + dur(-left) + '</div>';
-    }
-  }
-  P('#sums').html =
-    '<div class="sum feed glass"><div class="lbl">Last feed</div>' +
-      '<div class="' + feedCls + '">' + (lastFeed ? ago(lastFeed.ts) : 'None yet') + '</div><div class="sm">' + feedHint + '</div>' + nextChip + '</div>' +
-    '<div class="sum dia glass"><div class="lbl">Last diaper</div>' +
-      '<div class="val">' + (lastDia ? ago(lastDia.ts) : 'None yet') + '</div>' +
-      '<div class="sm">' + (lastDia ? fmtDate(lastDia.ts) + ' &middot; ' + fmtTime(lastDia.ts) + '<br>' + (DIAPER_NAME[lastDia.diaper] || 'Diaper') : '&nbsp;') + '</div></div>';
+  // status card: last feed, last diaper, and the live countdown to the next feed
+  T = { due: dueAt, proj: proj };
+  const feedLine = lastFeed ? '<div class="it f"><div class="k">Last feed</div><div class="a">' + ago(lastFeed.ts) + '</div><div class="s">' + fmtTime(lastFeed.ts) + ' &middot; ' + mlOf(lastFeed) + ' ml</div></div>'
+    : '<div class="it f"><div class="k">Last feed</div><div class="a">None yet</div><div class="s">&nbsp;</div></div>';
+  const diaLine = lastDia ? '<div class="it d"><div class="k">Last diaper</div><div class="a">' + ago(lastDia.ts) + '</div><div class="s">' + fmtTime(lastDia.ts) + ' &middot; ' + esc(DIAPER_NAME[lastDia.diaper] || 'Diaper') + '</div></div>'
+    : '<div class="it d"><div class="k">Last diaper</div><div class="a">None yet</div><div class="s">&nbsp;</div></div>';
+  const right = dueAt
+    ? '<div class="tw n" id="tmWrap"><div class="ring"><svg viewBox="0 0 112 112"><circle class="bg" cx="56" cy="56" r="50"/><circle class="fg" id="tmRing" cx="56" cy="56" r="50"/></svg>' +
+      '<div class="in2"><div class="lb2" id="tmLb">Next feed</div><div class="tm2" id="tmVal">--</div></div></div><div class="at" id="tmAt"></div></div>'
+    : '<div class="tw n"><div class="ring"><svg viewBox="0 0 112 112"><circle class="bg" cx="56" cy="56" r="50"/></svg><div class="in2"><div class="lb2">Next feed</div><div class="tm2">--</div></div></div>' +
+      '<div class="at">' + (lastFeed ? 'Log a few more feeds' : 'Log a feed to start') + '</div></div>';
+  P('#sums').html = '<div class="lft">' + feedLine + '<div class="sp"></div>' + diaLine + '</div><div class="rgt">' + right + '</div>';
+  updateTimer();
 
   // timeline
   if (!list.length) {
@@ -604,39 +682,37 @@ function renderLog(c) {
   }
   const gapLimit = Math.max(3 * HOUR, (typical || 2.5 * HOUR) * 2);
   function rowHTML(e) {
-    let milk, poop, urine, det = [], marker = '';
-    const box = (cls, on, emoji, label) => '<div class="c ' + cls + (on ? ' on' : ' off') + '"><span class="e">' + emoji + '</span><span class="v">' + label + '</span></div>';
-    const ask = (id, emoji, label) => '<div class="c ask" data-follow="' + esc(id) + '"><span class="e">' + emoji + '</span><span class="v">' + label + '</span></div>';
+    let milk, poop, urine, left = [], right = '', marker = '';
+    const box = (cls, on, emoji, label, attr, sub) => '<div class="sq ' + cls + (on ? ' on' : ' off') + '"' + (attr || '') + '><span class="e">' + emoji + '</span><span class="v">' + label + '</span>' + (sub ? '<span class="x">' + sub + '</span>' : '') + '</div>';
+    const ask = (id, label) => '<div class="sq ask" data-follow="' + esc(id) + '"><span class="e">&#x2754;</span><span class="v">' + label + '</span></div>';
     if (e.type === 'feed') {
-      milk = box('milk', true, '&#x1F37C;', mlOf(e) + ' ml');
-      const a = e.after;
+      const ex = Math.min(Number(e.extra) || 0, mlOf(e));
+      milk = box('milk', true, '&#x1F37C;', mlOf(e) + ' ml', ' data-more="' + esc(e.id) + '"', ex > 0 ? (mlOf(e) - ex) + ' + ' + ex + ' more' : '');
+      const a = e.after, fa = ' data-follow="' + esc(e.id) + '"';
       if (a === 'urine' || a === 'poop' || a === 'both' || a === 'none') {
-        poop = box('poop', a === 'poop' || a === 'both', '&#x1F4A9;', a === 'poop' || a === 'both' ? 'Poop' : 'No');
-        urine = box('urine', a === 'urine' || a === 'both', '&#x1F4A7;', a === 'urine' || a === 'both' ? 'Urine' : 'No');
-      } else if (Date.now() - e.ts < DAY) {
-        poop = ask(e.id, '&#x2754;', 'Poop?'); urine = ask(e.id, '&#x2754;', 'Urine?');
-      } else {
-        poop = box('poop', false, '&#x1F4A9;', '-'); urine = box('urine', false, '&#x1F4A7;', '-');
-      }
-      det.push(e._top ? 'top-up, less than 30 min after last' : (e._gap ? dur(e._gap) + ' after last feed' : 'first feed logged'));
-      if (lastFeed && e.id === lastFeed.id && dueAt) det.push('<b>Next feed ' + fmtTime(dueAt) + '</b>');
-      if (Date.now() - e.ts < 90 * 60000) det.push('<span class="more" data-more="' + esc(e.id) + '">+ more milk</span>');
+        const hp = a === 'poop' || a === 'both', hu = a === 'urine' || a === 'both';
+        poop = box('poop', hp, '&#x1F4A9;', hp ? 'Poop' : 'No', fa); urine = box('urine', hu, '&#x1F4A7;', hu ? 'Urine' : 'No', fa);
+      } else if (Date.now() - e.ts < DAY) { poop = ask(e.id, 'Poop?'); urine = ask(e.id, 'Urine?'); }
+      else { poop = box('poop', false, '&#x1F4A9;', '-', fa); urine = box('urine', false, '&#x1F4A7;', '-', fa); }
+      left.push(e._top ? 'top-up' : (e._gap ? dur(e._gap) + ' after last' : 'first feed'));
+      if (lastFeed && e.id === lastFeed.id && dueAt) left.push('<b>Next ' + fmtTime(dueAt) + '</b>');
+      if (Date.now() - e.ts < 90 * 60000) right = '<span class="more" data-more="' + esc(e.id) + '">+ more milk</span>';
       if (e._gap > gapLimit) {
         const guess = Math.min(e.ts - e._gap + (typical || 2.5 * HOUR), e.ts - 15 * 60000);
         marker = '<button class="gap" data-gap="' + guess + '"><b>' + dur(e._gap) + ' between feeds.</b> Missed one? Tap to add it</button>';
       }
     } else {
+      const hp = e.diaper === 'poop' || e.diaper === 'both', hu = e.diaper === 'urine' || e.diaper === 'both';
       milk = box('milk', false, '&#x1F37C;', 'No milk');
-      poop = box('poop', e.diaper === 'poop' || e.diaper === 'both', '&#x1F4A9;', e.diaper === 'poop' || e.diaper === 'both' ? 'Poop' : 'No');
-      urine = box('urine', e.diaper === 'urine' || e.diaper === 'both', '&#x1F4A7;', e.diaper === 'urine' || e.diaper === 'both' ? 'Urine' : 'No');
-      det.push('Diaper change only');
+      poop = box('poop', hp, '&#x1F4A9;', hp ? 'Poop' : 'No'); urine = box('urine', hu, '&#x1F4A7;', hu ? 'Urine' : 'No');
+      left.push('Diaper change only');
     }
-    if (e.note) det.push(esc(e.note));
+    if (e.note) left.push(esc(e.note));
     return '<button class="row" data-id="' + esc(e.id) + '">' +
       '<div class="t"><b>' + fmtDate(e.ts) + ' &middot; ' + fmtTime(e.ts) + '</b><i>' + ago(e.ts) +
         (waiting.has(e.id) ? '<span class="wait" title="Not saved to the sheet yet"></span>' : '') + '</i></div>' +
       '<div class="ic3">' + milk + poop + urine + '</div>' +
-      '<div class="d">' + det.join(' &middot; ') + '</div></button>' + marker;
+      '<div class="d"><span>' + left.join(' &middot; ') + '</span>' + right + '</div></button>' + marker;
   }
   // a diaper answered right after a feed shows inside that feed's row, not as its own line
   const feedIds = new Set(list.filter((e) => e.type === 'feed').map((e) => e.id));
@@ -823,7 +899,7 @@ function readTime() {
 
 function startSheet(type, entry, presetTs) {
   ui = entry
-    ? { type: entry.type, id: entry.id, ts: entry.ts, amount: mlOf(entry), diaper: entry.diaper || '', note: entry.note || '', after: entry.after || '', link: entry.link || '', edit: true }
+    ? { type: entry.type, id: entry.id, ts: entry.ts, amount: mlOf(entry), diaper: entry.diaper || '', note: entry.note || '', after: entry.after || '', link: entry.link || '', extra: entry.extra || 0, edit: true }
     : { type: type, id: null, ts: presetTs || Date.now(), amount: 0, diaper: '', note: '', after: '', link: '', edit: false };
   if (ui.type === 'feed') feedSheet(); else diaperSheet();
   openSheet();
@@ -872,7 +948,7 @@ function feedSheet() {
     const ts = readTime(), val = Number(amt.value);
     if (ts == null) return toast('Check the time');
     if (!(val > 0)) return toast('Enter the milk amount in ml');
-    const entry = { id: ui.id || uid(), ts: ts, type: 'feed', amount_ml: val, diaper: '', after: ui.after || '', link: '', note: $('#fNote').value.trim() };
+    const entry = { id: ui.id || uid(), ts: ts, type: 'feed', amount_ml: val, extra: Math.min(ui.extra || 0, val) || '', diaper: '', after: ui.after || '', link: '', note: $('#fNote').value.trim() };
     const isNew = !ui.edit;
     saveEntry(entry); closeSheet();
     if (isNew) afterSheet(entry.id); else toast('Changes saved');
@@ -922,14 +998,13 @@ function afterSheet(feedId) {
   if (!feed) return;
   const linked = applyOps(server, queue).find((e) => e.type === 'diaper' && e.link === feedId);
   ui = { type: 'after', feedId: feedId, ts: linked ? linked.ts : Date.now() };
-  const opts = [['urine', 'Urine'], ['poop', 'Poop'], ['both', 'Both'], ['none', 'Nothing']];
+  const opts = [['poop', '&#x1F4A9;', 'Poop'], ['urine', '&#x1F4A7;', 'Urine'], ['both', '&#x1F4A9;&#x1F4A7;', 'Both'], ['none', '&#x2705;', 'None']];
   $('#sheet').innerHTML =
     '<div class="grab"></div><h2>' + (feed.after ? 'Diaper after this feed' : 'Feed saved') + '</h2>' +
-    '<p class="hint">' + mlOf(feed) + ' ml at ' + fmtTime(feed.ts) + '. Did he have a diaper change after?</p>' +
-    '<div class="types two" style="margin-top:14px">' + opts.map((o) =>
-      '<button class="type' + (feed.after === o[0] ? ' sel' : '') + '" data-a="' + o[0] + '"><i>' +
-      (o[0] === 'none' ? '&#x2705;' : DIAPER_ICON[o[0]]) + '</i>' + o[1] + '</button>').join('') + '</div>' +
-    timeBlock('Diaper time') +
+    '<p class="hint">' + mlOf(feed) + ' ml at ' + fmtTime(feed.ts) + '. Diaper change after? Tap one.</p>' +
+    '<div class="at4">' + opts.map((o) =>
+      '<button type="button" class="atile' + (feed.after === o[0] ? ' sel' : '') + ' ' + o[0] + '" data-a="' + o[0] + '"><i>' + o[1] + '</i><b>' + o[2] + '</b></button>').join('') + '</div>' +
+    '<details class="tdet"><summary>Different time?</summary>' + timeBlock('Diaper time') + '</details>' +
     '<button class="ghost wide" id="fMore" type="button" style="margin-top:12px">He wants more milk? Add ml</button>' +
     '<button class="ghost wide" id="fLater" type="button" style="margin-top:6px">' + (feed.after ? 'Cancel' : 'Ask me later') + '</button>';
   wireCommon();
@@ -944,7 +1019,6 @@ function afterSheet(feedId) {
   $('#fMore').onclick = () => { closeSheet(); moreSheet(feedId); };
   openSheet();
 }
-
 // He asked for more after the feed: add the extra ml to the same feed so it stays one line
 function moreSheet(feedId) {
   const feed = findEntry(feedId);
@@ -968,7 +1042,7 @@ function moreSheet(feedId) {
     const cur = findEntry(feedId);
     if (!cur) return closeSheet();
     const total = mlOf(cur) + extra;
-    saveEntry(Object.assign({}, cur, { amount_ml: total }));
+    saveEntry(Object.assign({}, cur, { amount_ml: total, extra: (Number(cur.extra) || 0) + extra }));
     closeSheet(); toast('Added ' + extra + ' ml. Total ' + total + ' ml');
   };
   openSheet();
@@ -1063,7 +1137,7 @@ $('#pill').onclick = () => {
 $('#refresh').onclick = () => { lastError = ''; sync('manual'); };
 $('#seg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setView(b.dataset.view); });
 $('#timeline').addEventListener('click', (e) => {
-  const more = e.target.closest('.more');
+  const more = e.target.closest('[data-more]');
   if (more) return moreSheet(more.dataset.more);
   const pend = e.target.closest('[data-follow]');
   if (pend) return afterSheet(pend.dataset.follow);
