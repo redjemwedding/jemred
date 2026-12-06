@@ -212,93 +212,89 @@ button{font:inherit;color:inherit;cursor:pointer}
   box-shadow:0 10px 30px rgba(0,0,0,.28);opacity:0;transform:translateY(10px);pointer-events:none;transition:.2s}
 .toast.on{opacity:1;transform:none;pointer-events:auto}
 .toast button{border:0;background:none;color:#7cc0ff;font-weight:700;font-size:15px}
-/* ===== Phone layout: the screen stays put and only the log list scrolls ===== */
+/* ===== Fixed screen: the top part and buttons stay, only the log list scrolls ===== */
 [hidden]{display:none!important}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .app{position:fixed;inset:0;max-width:560px;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;
-  padding:calc(env(safe-area-inset-top) + 8px) 12px 0}
-.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;flex:none}
-.top h1{font-size:21px;margin:0;letter-spacing:-.4px;white-space:nowrap}
-.seg{margin:0;padding:2px;border-radius:12px;flex:none}
-.seg button{padding:6px 12px;font-size:13px;border-radius:10px}
-.right{gap:6px;flex:none}
-.pill{width:30px;height:30px;padding:0;justify-content:center;gap:6px;font-size:12px}
-.pill.ok #pillText{display:none}
-.pill:not(.ok){width:auto;padding:0 10px}
-.icon-btn{width:30px;height:30px;font-size:15px}
+  padding:calc(env(safe-area-inset-top) + 10px) 16px 0}
+.top{margin-bottom:6px;flex:none;align-items:center}
+.top h1{font-size:25px}
+.top .sub{display:none}
+.banner span{display:none}
+.banner.info span{display:block;font-size:12.5px}
+.banner b{font-size:14.5px}
+.seg{margin-bottom:8px;flex:none}
+.seg button{padding:5px}
+#notice,#banners{flex:none}
 .pane{flex:1;min-height:0;display:flex;flex-direction:column}
 .scroll{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none}
 .scroll::-webkit-scrollbar{display:none}
-#timeline{flex:1;min-height:0;padding-bottom:6px}
-#viewTrends{padding-bottom:6px}
-#notice{flex:none}
-#notice .notice{margin:0 0 8px;padding:8px 12px;font-size:13px}
-.sums{gap:8px;flex:none}
-.sum{padding:9px 11px;border-radius:16px}
-.sum .lbl{font-size:10.5px}
-.sum .val{font-size:20px;margin:2px 0 1px}
-.sum .sm{font-size:12px;line-height:1.3}
-#banners{flex:none}
-.banner{padding:7px 8px 7px 12px;margin:0 0 8px;border-radius:14px;gap:8px;border-left-width:3px}
-.banner b{font-size:13.5px;line-height:1.25}
-.banner .bb{flex-direction:row;gap:6px}
-.banner .bb button{padding:6px 10px;font-size:12.5px}
-.group{margin:0}
-.day{position:sticky;top:0;z-index:3;margin:8px 0 6px;padding:5px 12px;border-radius:11px;
-  background:var(--glass-strong);border:1px solid var(--glass-edge);
-  -webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%)}
-.group:first-child .day{margin-top:8px}
-.day b{font-size:14px}
-.list{margin-top:0;border-radius:18px}
-.row{padding:8px 12px;gap:10px}
-.ic{width:36px;height:36px;border-radius:12px;font-size:18px}
-.main .t{font-size:15px}
-.main .s{font-size:12px}
-.when{font-size:13px}
-.gap{padding:5px 12px}
-.bar{position:static;flex:none;padding:8px 0 calc(10px + env(safe-area-inset-bottom));pointer-events:auto}
-.bar .in{padding:6px;border-radius:24px;gap:8px}
-.big{padding:13px 8px;font-size:16px;border-radius:18px}
-.toast{bottom:calc(88px + env(safe-area-inset-bottom))}
+.banner{margin-bottom:8px;padding:9px 12px}
+.banner .bb{flex-direction:row}
+.sums{flex:none;gap:10px}
+.sum{padding:10px 12px 10px}
+.sum .val{font-size:23px;margin:3px 0 2px}
+.sum .sm{font-size:12.5px}
+.sum .next{display:inline-block;margin-top:5px;font-size:12.5px;font-weight:700;color:var(--feed);background:var(--feed-soft);border-radius:99px;padding:3px 10px}
+.sum .next.soon{color:#fff;background:var(--warn)}
+.sum .next.over{color:#fff;background:var(--bad)}
+#timeline{flex:1;min-height:0;padding-bottom:8px}
+#viewTrends{padding-top:6px;padding-bottom:8px}
+.group .day{position:sticky;top:0;z-index:3;margin:0;padding:8px 4px 6px;
+  background:linear-gradient(var(--bg-top, rgba(240,244,255,.92)),rgba(240,244,255,0));}
+.group:first-child .day{padding-top:12px}
+.row{align-items:flex-start;padding:8px 12px;gap:10px}
+.row .ic{margin-top:1px;width:38px;height:38px;border-radius:12px}
+.row .main .dt{font-weight:700;font-size:15px}
+.row .main .what{font-size:14px;margin-top:1px}
+.row .main .what b{font-weight:700}
+.row .res{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;margin-top:3px;
+  padding:2px 9px;border-radius:10px;background:var(--dia-soft);color:var(--dia)}
+.row .res.none{background:var(--fill);color:var(--muted)}
+.row .pend{margin:3px 0 0;display:inline-block;padding:2px 9px}
+.when{text-align:right;line-height:1.3;flex:none}
+.when .ag{font-weight:700;color:var(--ink);font-size:14px}
+.when .gp{font-size:12px;color:var(--muted)}
+.when .nx{font-size:12px;font-weight:700;color:var(--feed)}
+.bar{position:static;flex:none;padding:8px 0 calc(12px + env(safe-area-inset-bottom));pointer-events:auto}
+.bar .in{max-width:none}
+.big{padding:15px 10px}
+.toast{bottom:calc(104px + env(safe-area-inset-bottom))}
 .sheet{max-height:92vh;max-height:92dvh}
-button.sum{display:block;width:100%;text-align:left;font:inherit;color:inherit;border:1px solid var(--glass-edge);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s}
-button.sum:active{transform:scale(.97)}
-.sum .lbl{display:flex;justify-content:space-between;align-items:center}
-.sum .lbl i{font-style:normal;font-size:18px;font-weight:700;line-height:1;width:24px;height:24px;border-radius:12px;display:grid;place-items:center;color:#fff}
-.sum.feed .lbl i{background:var(--feed)}.sum.dia .lbl i{background:var(--dia)}
-.bar{padding:8px 0 calc(10px + env(safe-area-inset-bottom))}
-.sum{padding:11px 13px}
-.sum .val{font-size:22px}
-.toast{bottom:calc(120px + env(safe-area-inset-bottom))}
-/* a feed row carries its diaper result on the same line */
-.res{margin-left:8px;display:inline-flex;vertical-align:1px;align-items:center;gap:4px;font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:10px;background:var(--dia-soft);color:var(--dia)}
-.res.none{background:var(--sep);color:var(--muted)}
 </style>
 </head>
 <body>
 <div class="app">
   <div class="top">
-    <h1>Baby Zion</h1>
-    <div class="seg glass" id="seg">
-      <button class="on" data-view="log">Log</button>
-      <button data-view="trends">Trends</button>
+    <div>
+      <h1>Baby Zion</h1>
+      <div class="sub">Milk and diaper log</div>
     </div>
     <div class="right">
-      <div class="pill glass ok" id="pill"><span class="dot"></span><span id="pillText">Synced</span></div>
+      <div class="pill glass" id="pill"><span class="dot"></span><span id="pillText">Synced</span></div>
       <button class="icon-btn glass" id="refresh" aria-label="Refresh">&#x21bb;</button>
     </div>
+  </div>
+
+  <div class="seg glass" id="seg">
+    <button class="on" data-view="log">Log</button>
+    <button data-view="trends">Trends</button>
   </div>
 
   <div id="notice"></div>
 
   <div id="viewLog" class="pane">
     <div id="banners"></div>
+    <div class="sums" id="sums"></div>
     <div id="timeline" class="scroll"></div>
   </div>
 
   <div id="viewTrends" class="pane scroll" hidden></div>
 
-  <div class="bar"><div class="sums" id="sums"></div></div>
+  <div class="bar"><div class="in glass">
+    <button class="big feed" id="addFeed">&#x1F37C; Feed</button>
+    <button class="big dia" id="addDia">&#x1F4A7; Diaper</button>
+  </div></div>
 </div>
 
 <div class="scrim" id="scrim"></div>
@@ -434,12 +430,16 @@ function renderStatus() {
 /* ---------- helpers ---------- */
 const painted = {};
 const P = (sel) => ({ set html(v) { if (painted[sel] !== v) { painted[sel] = v; $(sel).innerHTML = v; } } });
-const startOfDay = (ts) => { const d = new Date(ts); d.setHours(0, 0, 0, 0); return d.getTime(); };
-const dayStart = (offset) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - offset); return d.getTime(); };
-const fmtTime = (ts) => new Date(ts).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+// All times are shown in Dubai time (UTC+4, no daylight saving), whatever the phone's own setting is.
+const TZ_OFF = 4 * 3600000, TZ_NAME = 'Asia/Dubai';
+const startOfDay = (ts) => Math.floor((ts + TZ_OFF) / 86400000) * 86400000 - TZ_OFF;
+const dayStart = (offset) => startOfDay(Date.now()) - offset * 86400000;
+const FT = new Intl.DateTimeFormat('en-US', { timeZone: TZ_NAME, hour: 'numeric', minute: '2-digit' });
+const FD = new Intl.DateTimeFormat('en-US', { timeZone: TZ_NAME, month: 'short', day: 'numeric' });
+const fmtTime = (ts) => FT.format(ts);
+const fmtDate = (ts) => FD.format(ts);
 function toInput(ts) {
-  const d = new Date(ts);
-  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  return new Date(ts + TZ_OFF).toISOString().slice(0, 16); // Dubai wall clock
 }
 function dur(ms) {
   const m = Math.max(0, Math.round(ms / 60000));
@@ -455,7 +455,7 @@ function dayLabel(ts) {
   const diff = Math.round((startOfDay(Date.now()) - startOfDay(ts)) / DAY);
   if (diff === 0) return 'Today';
   if (diff === 1) return 'Yesterday';
-  return new Date(ts).toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'short' });
+  return new Date(ts).toLocaleDateString('en-US', { timeZone: TZ_NAME, weekday: 'long', day: 'numeric', month: 'short' });
 }
 const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 const DIAPER_NAME = { urine: 'Urine', poop: 'Poop', both: 'Urine and poop' };
@@ -463,32 +463,46 @@ const DIAPER_ICON = { urine: '&#x1F4A7;', poop: '&#x1F4A9;', both: '&#x1F4A7;&#x
 const mlOf = (e) => (e.type === 'feed' ? Number(e.amount_ml) || 0 : 0);
 const sumMl = (a) => a.reduce((s, e) => s + mlOf(e), 0);
 
-// Gaps between feeds that are real feeds (ignores top-ups under 30 minutes apart)
+const isNightTs = (ts) => { const h = Math.floor(((ts + TZ_OFF) % DAY) / HOUR); return h >= 21 || h < 6; };
+// Feeds less than 30 minutes apart (a top-up) count as one feeding. Timing runs from the start of each feeding.
+const SESSION_MS = 30 * 60000;
+function sessionStarts(feedsAsc) {
+  const out = []; let prev = null;
+  feedsAsc.forEach((f) => { if (prev === null || f.ts - prev >= SESSION_MS) out.push(f.ts); prev = f.ts; });
+  return out;
+}
 function feedGaps(feedsAsc) {
-  const g = [];
-  for (let i = 1; i < feedsAsc.length; i++) {
-    const d = feedsAsc[i].ts - feedsAsc[i - 1].ts;
-    if (d >= 30 * 60000 && d <= 10 * HOUR) g.push(d);
-  }
+  const st = sessionStarts(feedsAsc), g = [];
+  for (let i = 1; i < st.length; i++) { const d = st[i] - st[i - 1]; if (d <= 12 * HOUR) g.push(d); }
   return g;
 }
-const median = (a) => { const s = a.slice().sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
-const isNightTs = (ts) => { const h = new Date(ts).getHours(); return h >= 21 || h < 6; };
+const median = (a) => {
+  const s = a.slice().sort((x, y) => x - y), m = Math.floor(s.length / 2);
+  return s.length % 2 ? s[m] : Math.round((s[m - 1] + s[m]) / 2);
+};
 function typicalGap(allAsc) {
   const feeds = allAsc.filter((e) => e.type === 'feed' && e.ts >= Date.now() - 7 * DAY);
   const g = feedGaps(feeds);
-  return g.length >= 4 ? median(g) : null;
+  return g.length >= 4 ? median(g.slice(-10)) : null;
 }
-// Projected gap after a feed. Uses past gaps that started at the same time of day (day or night)
-// when there are enough of them, otherwise the overall middle value. Matches Code.gs.
+// Projected gap after a feeding: the middle of the last 8 gaps that began at the same time of day
+// (day or night) when there are at least 3, otherwise the middle of the last 10 gaps. Matches Code.gs.
 function projectedGap(allAsc, fromTs) {
   const feeds = allAsc.filter((e) => e.type === 'feed' && e.ts >= Date.now() - 7 * DAY);
-  const same = [];
-  for (let i = 1; i < feeds.length; i++) {
-    const d = feeds[i].ts - feeds[i - 1].ts;
-    if (d >= 30 * 60000 && d <= 10 * HOUR && isNightTs(feeds[i - 1].ts) === isNightTs(fromTs)) same.push(d);
+  const st = sessionStarts(feeds), same = [];
+  for (let i = 1; i < st.length; i++) {
+    const d = st[i] - st[i - 1];
+    if (d <= 12 * HOUR && isNightTs(st[i - 1]) === isNightTs(fromTs)) same.push(d);
   }
-  return same.length >= 3 ? median(same) : typicalGap(allAsc);
+  return same.length >= 3 ? median(same.slice(-8)) : typicalGap(allAsc);
+}
+// Start of the latest feeding (walks back over top-ups)
+function lastFeedingStart(allAsc) {
+  const feeds = allAsc.filter((e) => e.type === 'feed');
+  let k = feeds.length - 1;
+  if (k < 0) return null;
+  while (k > 0 && feeds[k].ts - feeds[k - 1].ts < SESSION_MS) k--;
+  return feeds[k].ts;
 }
 const isSnoozed = (k) => (snooze[k] || 0) > Date.now();
 
@@ -497,7 +511,7 @@ function compute() {
   const all = applyOps(server, queue).map((e) => Object.assign({}, e)).sort((a, b) => a.ts - b.ts);
   let prevFeed = null;
   all.forEach((e) => {
-    if (e.type === 'feed') { e._gap = prevFeed == null ? 0 : e.ts - prevFeed; prevFeed = e.ts; }
+    if (e.type === 'feed') { e._gap = prevFeed == null ? 0 : e.ts - prevFeed; e._top = prevFeed != null && e._gap < SESSION_MS; prevFeed = e.ts; }
   });
   return { all: all, list: all.slice().reverse(), typical: typicalGap(all) };
 }
@@ -517,20 +531,22 @@ function renderLog(c) {
   const lastFeed = list.find((e) => e.type === 'feed');
   const lastDia = list.find((e) => e.type === 'diaper');
 
-  const proj = lastFeed ? projectedGap(c.all, lastFeed.ts) : null;
-  const dueAt = lastFeed && proj ? lastFeed.ts + proj : null;
+  const feedStart = lastFeed ? lastFeedingStart(c.all) : null;
+  const proj = lastFeed ? projectedGap(c.all, feedStart) : null;
+  const dueAt = feedStart && proj ? feedStart + proj : null;
 
   // reminders and things that may have been forgotten
   let banners = '';
   if (hasLoaded) {
-    const since = lastFeed ? Date.now() - lastFeed.ts : 0;
+    const since = feedStart ? Date.now() - feedStart : 0;
     const lateLimit = Math.max(2.5 * HOUR, (proj || 2.7 * HOUR) * 1.5);
     if (lastFeed && since > lateLimit && !isSnoozed('feed')) {
-      banners += '<div class="banner glass"><div><b>No feed logged for ' + dur(since) + '</b></div>' +
+      banners += '<div class="banner glass"><div><b>No feed logged for ' + dur(since) + '</b><span>Forgot to log one? Set the time it really happened.</span></div>' +
         '<div class="bb"><button class="go" data-act="addfeed">Add feed</button><button data-act="snooze" data-k="feed">Later</button></div></div>';
     } else if (dueAt && Date.now() >= dueAt - PREP_MIN * 60000 && !isSnoozed('due')) {
       const mins = Math.round((dueAt - Date.now()) / 60000);
-      banners += '<div class="banner glass info"><div><b>' + (mins > 0 ? 'Get the milk ready: feed around ' + fmtTime(dueAt) + ' (in ' + mins + 'm)' : 'Feed time is here (around ' + fmtTime(dueAt) + ')') + '</b></div>' +
+      banners += '<div class="banner glass info"><div><b>' + (mins > 0 ? 'Get the milk ready' : 'Feed time is here') + '</b>' +
+        '<span>' + (mins > 0 ? 'Next feed around ' + fmtTime(dueAt) + ', in ' + mins + ' min' : 'It was due around ' + fmtTime(dueAt)) + '. Prepare before he starts crying.</span></div>' +
         '<div class="bb"><button class="go" data-act="addfeed">Log feed</button><button data-act="snooze" data-k="due" data-m="30">Later</button></div></div>';
     }
     if (lastDia && Date.now() - lastDia.ts > 5 * HOUR && !isSnoozed('diaper') && !banners) {
@@ -540,23 +556,25 @@ function renderLog(c) {
   }
   P('#banners').html = banners;
 
-  // summary cards
-  let feedCls = 'val', feedHint = '&nbsp;';
+  // summary cards: when it was, how long ago, and a clear countdown to the next feed
+  let feedCls = 'val', feedHint = '&nbsp;', nextChip = '';
   if (lastFeed) {
-    const since = Date.now() - lastFeed.ts;
-    feedHint = esc(mlOf(lastFeed)) + ' ml at ' + fmtTime(lastFeed.ts);
-    if (proj) {
+    const since = Date.now() - feedStart;
+    feedHint = fmtDate(lastFeed.ts) + ' &middot; ' + fmtTime(lastFeed.ts) + '<br>Milk &middot; ' + esc(mlOf(lastFeed)) + ' ml';
+    if (dueAt) {
+      const left = dueAt - Date.now();
       if (since > proj * 1.6) feedCls += ' over'; else if (since > proj * 1.25) feedCls += ' late';
-      feedHint += '<br>Next around ' + fmtTime(dueAt);
+      if (left > PREP_MIN * 60000) nextChip = '<div class="next">Next ' + fmtTime(dueAt) + ' &middot; in ' + dur(left) + '</div>';
+      else if (left > 0) nextChip = '<div class="next soon">Milk time ' + fmtTime(dueAt) + ' &middot; ' + dur(left) + '</div>';
+      else nextChip = '<div class="next over">Overdue ' + dur(-left) + '</div>';
     }
   }
   P('#sums').html =
-    '<button class="sum feed glass" id="addFeed"><div class="lbl">&#x1F37C; Feed <i>+</i></div>' +
-      '<div class="' + feedCls + '">' + (lastFeed ? ago(lastFeed.ts) : 'None yet') + '</div><div class="sm">' + feedHint + '</div></button>' +
-    '<button class="sum dia glass" id="addDia"><div class="lbl">&#x1F4A7; Diaper <i>+</i></div>' +
+    '<div class="sum feed glass"><div class="lbl">Last feed</div>' +
+      '<div class="' + feedCls + '">' + (lastFeed ? ago(lastFeed.ts) : 'None yet') + '</div><div class="sm">' + feedHint + '</div>' + nextChip + '</div>' +
+    '<div class="sum dia glass"><div class="lbl">Last diaper</div>' +
       '<div class="val">' + (lastDia ? ago(lastDia.ts) : 'None yet') + '</div>' +
-      '<div class="sm">' + (lastDia ? (DIAPER_NAME[lastDia.diaper] || 'Diaper') + '<br>at ' + fmtTime(lastDia.ts) : '&nbsp;') + '</div></button>';
-
+      '<div class="sm">' + (lastDia ? fmtDate(lastDia.ts) + ' &middot; ' + fmtTime(lastDia.ts) + '<br>' + (DIAPER_NAME[lastDia.diaper] || 'Diaper') : '&nbsp;') + '</div></div>';
 
   // timeline
   if (!list.length) {
@@ -565,27 +583,31 @@ function renderLog(c) {
   }
   const gapLimit = Math.max(3 * HOUR, (typical || 2.5 * HOUR) * 2);
   function rowHTML(e) {
-    let icon, title, sub = '', cls = 'dia', two = '', marker = '', pend = '';
+    let icon, what, chip = '', cls = 'dia', two = '', marker = '', gp = '', nx = '';
     if (e.type === 'feed') {
-      cls = 'feed'; icon = '&#x1F37C;'; title = mlOf(e) + ' ml';
-      if (e._gap) sub = dur(e._gap) + ' since last feed';
-      if (e.after === 'none') pend = '<span class="res none">&#x2705; No diaper</span>';
-      else if (e.after && DIAPER_NAME[e.after]) pend = '<span class="res">' + DIAPER_ICON[e.after] + ' ' + DIAPER_NAME[e.after] + '</span>';
-      else if (Date.now() - e.ts < DAY) pend = '<span class="pend" data-follow="' + esc(e.id) + '">Diaper?</span>';
+      cls = 'feed'; icon = '&#x1F37C;'; what = 'Milk &middot; <b>' + mlOf(e) + ' ml</b>';
+      if (e.after === 'none') chip = '<span class="res none">&#x2705; No diaper</span>';
+      else if (e.after && DIAPER_NAME[e.after]) chip = '<span class="res">' + DIAPER_ICON[e.after] + ' ' + DIAPER_NAME[e.after] + '</span>';
+      else if (Date.now() - e.ts < DAY) chip = '<span class="pend" data-follow="' + esc(e.id) + '">Diaper? tap to answer</span>';
+      if (e._top) gp = 'top-up';
+      else if (e._gap) gp = dur(e._gap) + ' after last';
+      if (lastFeed && e.id === lastFeed.id && dueAt) nx = 'Next ' + fmtTime(dueAt);
       if (e._gap > gapLimit) {
         const guess = Math.min(e.ts - e._gap + (typical || 2.5 * HOUR), e.ts - 15 * 60000);
         marker = '<button class="gap" data-gap="' + guess + '"><b>' + dur(e._gap) + ' between feeds.</b> Missed one? Tap to add it</button>';
       }
     } else {
-      icon = DIAPER_ICON[e.diaper] || '&#x1F4A7;';
-      title = DIAPER_NAME[e.diaper] || 'Diaper';
+      icon = DIAPER_ICON[e.diaper] || '&#x1F4A7;'; what = 'Diaper change';
+      chip = '<span class="res">' + (DIAPER_ICON[e.diaper] || '') + ' ' + esc(DIAPER_NAME[e.diaper] || 'Diaper') + '</span>';
       if (e.diaper === 'both') two = ' two';
     }
-    if (e.note) sub = sub ? sub + ' - ' + e.note : e.note;
     return '<button class="row" data-id="' + esc(e.id) + '">' +
       '<div class="ic ' + cls + two + '">' + icon + '</div>' +
-      '<div class="main"><div class="t">' + esc(title) + pend + '</div>' + (sub ? '<div class="s">' + esc(sub) + '</div>' : '') + '</div>' +
-      '<div class="when">' + fmtTime(e.ts) + (waiting.has(e.id) ? '<span class="wait" title="Not saved to the sheet yet"></span>' : '') + '</div></button>' + marker;
+      '<div class="main"><div class="dt">' + fmtDate(e.ts) + ' &middot; ' + fmtTime(e.ts) + '</div>' +
+        '<div class="what">' + what + '</div>' + chip +
+        (e.note ? '<div class="s">' + esc(e.note) + '</div>' : '') + '</div>' +
+      '<div class="when"><div class="ag">' + ago(e.ts) + (waiting.has(e.id) ? '<span class="wait" title="Not saved to the sheet yet"></span>' : '') + '</div>' +
+        (gp ? '<div class="gp">' + gp + '</div>' : '') + (nx ? '<div class="nx">' + nx + '</div>' : '') + '</div></button>' + marker;
   }
   // a diaper answered right after a feed shows inside that feed's row, not as its own line
   const feedIds = new Set(list.filter((e) => e.type === 'feed').map((e) => e.id));
@@ -651,7 +673,7 @@ function renderTrends(c) {
   }
 
   const offs = [6, 5, 4, 3, 2, 1, 0];
-  const labels = offs.map((o) => o === 0 ? 'Today' : new Date(dayStart(o)).toLocaleDateString([], { weekday: 'short' }));
+  const labels = offs.map((o) => o === 0 ? 'Today' : new Date(dayStart(o) + 3600000).toLocaleDateString('en-US', { timeZone: TZ_NAME, weekday: 'short' }));
   const diaDays = offs.map((o) => all.filter((e) => e.type === 'diaper' && e.ts >= dayStart(o) && (o === 0 || e.ts < dayStart(o - 1))).length);
   const fixMl = offs.map((o) => sumMl(all.filter((e) => e.ts >= dayStart(o) && (o === 0 || e.ts < dayStart(o - 1)))));
 
@@ -725,10 +747,11 @@ function checkAlarms(c) {
   if (document.hidden || !hasLoaded) return;
   const lastFeed = c.list.find((e) => e.type === 'feed');
   if (!lastFeed) return;
-  const proj = projectedGap(c.all, lastFeed.ts);
+  const start = lastFeedingStart(c.all);
+  const proj = projectedGap(c.all, start);
   if (!proj) return;
-  const dueAt = lastFeed.ts + proj, now = Date.now();
-  const key = lastFeed.id + ':' + lastFeed.ts;
+  const dueAt = start + proj, now = Date.now();
+  const key = 'f' + start;
   if (chimed.key !== key) chimed = { key: key };
   let stage = null;
   if (now >= dueAt + 30 * 60000) stage = null;
@@ -765,7 +788,7 @@ function timeBlock(label) {
     '<div class="ago">' + picks.map((p) => '<button type="button" data-ago="' + p[1] + '">' + p[0] + '</button>').join('') + '</div>';
 }
 function readTime() {
-  const ts = new Date($('#fTime').value).getTime();
+  const v = $('#fTime').value, ts = v ? new Date(v + ':00+04:00').getTime() : NaN;
   return isNaN(ts) ? null : ts;
 }
 
@@ -969,10 +992,8 @@ function openPass(wrong) {
 }
 
 /* ---------- events ---------- */
-$('#sums').addEventListener('click', (e) => {
-  const b = e.target.closest('button.sum'); if (!b) return;
-  startSheet(b.id === 'addFeed' ? 'feed' : 'diaper');
-});
+$('#addFeed').onclick = () => startSheet('feed');
+$('#addDia').onclick = () => startSheet('diaper');
 $('#pill').onclick = () => {
   if (NEEDS_SETUP) return openUrlSheet();
   if (!pass) return openPass(false);
