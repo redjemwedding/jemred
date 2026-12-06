@@ -1,7 +1,7 @@
 // Keeps the app files on the phone so it opens instantly and works offline.
 // Saved logs themselves are kept by the app (and the Google Sheet), not here.
 // Change this name whenever the app files change, so phones pick up the new version.
-const CACHE = 'zion-shell-v3';
+const CACHE = 'zion-shell-v4';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', (e) => {
