@@ -263,6 +263,25 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .sheet{max-height:92vh;max-height:92dvh}
 
 .more{display:inline-block;margin:3px 0 0 6px;font-size:12.5px;font-weight:700;color:var(--feed);background:var(--feed-soft);border-radius:10px;padding:2px 9px}
+
+/* row: time, then milk | poop | urine boxes, then details */
+.row{display:block;width:100%;text-align:left;padding:9px 12px 10px}
+.row .t{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.row .t b{font-size:15.5px}
+.row .t i{font-style:normal;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.ic3{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:7px;margin:6px 0 5px}
+.c{border-radius:13px;padding:5px 4px;text-align:center;line-height:1.15;border:1.5px solid transparent}
+.c .e{font-size:18px;display:block}
+.c .v{font-size:12.5px;font-weight:700;display:block;margin-top:1px}
+.c.milk.on{background:var(--feed-soft);color:var(--feed)}
+.c.poop.on{background:rgba(255,170,60,.2);color:#b86a00}
+.c.urine.on{background:rgba(70,170,255,.18);color:#0a7fc0}
+.c.off{background:var(--fill);color:var(--muted)}
+.c.off .e{opacity:.3;filter:grayscale(1)}
+.c.ask{background:rgba(255,160,0,.12);color:#c77800;border:1.5px dashed #ffb340}
+.row .d{font-size:12.5px;color:var(--muted);line-height:1.35}
+.row .d b{color:var(--feed)}
+.row .d .more{margin:0;padding:1px 8px;font-size:12px}
 </style>
 </head>
 <body>
@@ -585,32 +604,39 @@ function renderLog(c) {
   }
   const gapLimit = Math.max(3 * HOUR, (typical || 2.5 * HOUR) * 2);
   function rowHTML(e) {
-    let icon, what, chip = '', cls = 'dia', two = '', marker = '', gp = '', nx = '';
+    let milk, poop, urine, det = [], marker = '';
+    const box = (cls, on, emoji, label) => '<div class="c ' + cls + (on ? ' on' : ' off') + '"><span class="e">' + emoji + '</span><span class="v">' + label + '</span></div>';
+    const ask = (id, emoji, label) => '<div class="c ask" data-follow="' + esc(id) + '"><span class="e">' + emoji + '</span><span class="v">' + label + '</span></div>';
     if (e.type === 'feed') {
-      cls = 'feed'; icon = '&#x1F37C;'; what = 'Milk &middot; <b>' + mlOf(e) + ' ml</b>';
-      if (e.after === 'none') chip = '<span class="res none">&#x2705; No diaper</span>';
-      else if (e.after && DIAPER_NAME[e.after]) chip = '<span class="res">' + DIAPER_ICON[e.after] + ' ' + DIAPER_NAME[e.after] + '</span>';
-      else if (Date.now() - e.ts < DAY) chip = '<span class="pend" data-follow="' + esc(e.id) + '">Diaper? tap to answer</span>';
-      if (Date.now() - e.ts < 90 * 60000) chip += '<span class="more" data-more="' + esc(e.id) + '">+ more milk</span>';
-      if (e._top) gp = 'top-up';
-      else if (e._gap) gp = dur(e._gap) + ' after last';
-      if (lastFeed && e.id === lastFeed.id && dueAt) nx = 'Next ' + fmtTime(dueAt);
+      milk = box('milk', true, '&#x1F37C;', mlOf(e) + ' ml');
+      const a = e.after;
+      if (a === 'urine' || a === 'poop' || a === 'both' || a === 'none') {
+        poop = box('poop', a === 'poop' || a === 'both', '&#x1F4A9;', a === 'poop' || a === 'both' ? 'Poop' : 'No');
+        urine = box('urine', a === 'urine' || a === 'both', '&#x1F4A7;', a === 'urine' || a === 'both' ? 'Urine' : 'No');
+      } else if (Date.now() - e.ts < DAY) {
+        poop = ask(e.id, '&#x2754;', 'Poop?'); urine = ask(e.id, '&#x2754;', 'Urine?');
+      } else {
+        poop = box('poop', false, '&#x1F4A9;', '-'); urine = box('urine', false, '&#x1F4A7;', '-');
+      }
+      det.push(e._top ? 'top-up, less than 30 min after last' : (e._gap ? dur(e._gap) + ' after last feed' : 'first feed logged'));
+      if (lastFeed && e.id === lastFeed.id && dueAt) det.push('<b>Next feed ' + fmtTime(dueAt) + '</b>');
+      if (Date.now() - e.ts < 90 * 60000) det.push('<span class="more" data-more="' + esc(e.id) + '">+ more milk</span>');
       if (e._gap > gapLimit) {
         const guess = Math.min(e.ts - e._gap + (typical || 2.5 * HOUR), e.ts - 15 * 60000);
         marker = '<button class="gap" data-gap="' + guess + '"><b>' + dur(e._gap) + ' between feeds.</b> Missed one? Tap to add it</button>';
       }
     } else {
-      icon = DIAPER_ICON[e.diaper] || '&#x1F4A7;'; what = 'Diaper change';
-      chip = '<span class="res">' + (DIAPER_ICON[e.diaper] || '') + ' ' + esc(DIAPER_NAME[e.diaper] || 'Diaper') + '</span>';
-      if (e.diaper === 'both') two = ' two';
+      milk = box('milk', false, '&#x1F37C;', 'No milk');
+      poop = box('poop', e.diaper === 'poop' || e.diaper === 'both', '&#x1F4A9;', e.diaper === 'poop' || e.diaper === 'both' ? 'Poop' : 'No');
+      urine = box('urine', e.diaper === 'urine' || e.diaper === 'both', '&#x1F4A7;', e.diaper === 'urine' || e.diaper === 'both' ? 'Urine' : 'No');
+      det.push('Diaper change only');
     }
+    if (e.note) det.push(esc(e.note));
     return '<button class="row" data-id="' + esc(e.id) + '">' +
-      '<div class="ic ' + cls + two + '">' + icon + '</div>' +
-      '<div class="main"><div class="dt">' + fmtDate(e.ts) + ' &middot; ' + fmtTime(e.ts) + '</div>' +
-        '<div class="what">' + what + '</div>' + chip +
-        (e.note ? '<div class="s">' + esc(e.note) + '</div>' : '') + '</div>' +
-      '<div class="when"><div class="ag">' + ago(e.ts) + (waiting.has(e.id) ? '<span class="wait" title="Not saved to the sheet yet"></span>' : '') + '</div>' +
-        (gp ? '<div class="gp">' + gp + '</div>' : '') + (nx ? '<div class="nx">' + nx + '</div>' : '') + '</div></button>' + marker;
+      '<div class="t"><b>' + fmtDate(e.ts) + ' &middot; ' + fmtTime(e.ts) + '</b><i>' + ago(e.ts) +
+        (waiting.has(e.id) ? '<span class="wait" title="Not saved to the sheet yet"></span>' : '') + '</i></div>' +
+      '<div class="ic3">' + milk + poop + urine + '</div>' +
+      '<div class="d">' + det.join(' &middot; ') + '</div></button>' + marker;
   }
   // a diaper answered right after a feed shows inside that feed's row, not as its own line
   const feedIds = new Set(list.filter((e) => e.type === 'feed').map((e) => e.id));
@@ -1039,7 +1065,7 @@ $('#seg').addEventListener('click', (e) => { const b = e.target.closest('button'
 $('#timeline').addEventListener('click', (e) => {
   const more = e.target.closest('.more');
   if (more) return moreSheet(more.dataset.more);
-  const pend = e.target.closest('.pend');
+  const pend = e.target.closest('[data-follow]');
   if (pend) return afterSheet(pend.dataset.follow);
   const gap = e.target.closest('.gap');
   if (gap) return startSheet('feed', null, Number(gap.dataset.gap));
