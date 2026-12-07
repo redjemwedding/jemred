@@ -1,0 +1,36 @@
+name: Zion phone reminder
+
+on:
+  repository_dispatch:
+    types: [zion-push]
+  workflow_dispatch:
+
+concurrency:
+  group: zion-push
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Send the notification
+        env:
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          APP_SCRIPT_URL: ${{ secrets.APP_SCRIPT_URL }}
+          APP_PASSCODE: ${{ secrets.APP_PASSCODE }}
+          TITLE: ${{ github.event.client_payload.title }}
+          BODY: ${{ github.event.client_payload.body }}
+          TAG: ${{ github.event.client_payload.tag }}
+        run: |
+          FILE=$(find . -name zion-send.mjs -not -path '*/node_modules/*' | head -n 1)
+          cd "$(dirname "$FILE")"
+          npm ci --no-audit --no-fund
+          node zion-send.mjs
