@@ -446,6 +446,27 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .mtot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 4px 0;font-size:14px;color:var(--muted)}
 .mtot b{color:var(--ink);font-size:16px}.mtot .tl{display:flex;gap:6px}
 .medit{margin-top:10px}.mhint{font-size:12.5px;font-weight:700;color:var(--feed);margin:0 2px 8px}
+.bf.sm{display:flex;align-items:center;gap:8px;margin:12px 0 0}
+.bf.sm span{flex:1;font-size:12.5px;font-weight:700;color:var(--muted)}
+.bf.sm .bfb{flex:none;width:auto;padding:7px 14px;border-radius:99px;font-size:14px;font-weight:700;height:auto;gap:0;display:block}
+.bf.sm .bfb i{display:none}
+.sq{position:relative}
+.sq.off::after,.sq.ask::after{content:"+";position:absolute;top:-7px;right:-5px;width:22px;height:22px;border-radius:50%;background:var(--feed);color:#fff;font-size:16px;font-weight:700;line-height:21px;text-align:center}
+.okg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.okg button{border:0;border-radius:14px;padding:13px;font-size:15.5px;font-weight:700;background:var(--fill);color:var(--ink)}
+.okg button.pr{background:#2f7bff;color:#fff}
+.okc{animation:okpop .32s cubic-bezier(.2,1.2,.3,1)}
+@keyframes okpop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+.okk{display:grid;place-items:center;box-shadow:0 8px 22px rgba(31,178,107,.45)}
+.okk svg path{stroke-dasharray:44;stroke-dashoffset:44;animation:okdraw .45s .15s ease-out forwards}
+@keyframes okdraw{to{stroke-dashoffset:0}}
+.okt{display:inline-block;margin:2px 0 14px;padding:5px 12px;border-radius:99px;background:var(--fill);font-size:13px;font-weight:600;color:var(--muted)}
+.okls{display:flex;flex-direction:column;gap:8px;text-align:left}
+.oki{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;background:var(--fill)}
+.oki i{font-style:normal;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:23px;flex:none;letter-spacing:-3px}
+.oki i.mk{background:var(--feed-soft)}.oki i.dp{background:var(--dia-soft)}.oki i.no{background:var(--fill)}.oki i.nt{background:var(--fill)}
+.oki b{display:block;font-size:16.5px}.oki small{display:block;font-size:13px;opacity:.65;margin-top:1px}
+.okc h3{margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -799,12 +820,12 @@ function renderLog(c) {
   function rowHTML(e) {
     let milk, poop, urine, left = [], right = '', marker = '';
     const box = (cls, on, emoji, label, attr, sub) => '<div class="sq ' + cls + (on ? ' on' : ' off') + '"' + (attr || '') + '><span class="e">' + emoji + '</span><span class="v">' + label + '</span>' + (sub ? '<span class="x">' + sub + '</span>' : '') + '</div>';
-    const ask = (id, label) => '<div class="sq ask" data-follow="' + esc(id) + '"><span class="e">&#x2754;</span><span class="v">' + label + '</span></div>';
+    const ask = (id, label) => '<div class="sq ask" data-card="' + esc(id) + '"><span class="e">&#x2754;</span><span class="v">' + label + '</span></div>';
     if (e.type === 'feed') {
       const ex = Math.min(Number(e.extra) || 0, mlOf(e)), eb = bmOf(e), ef = fmOf(e), eu = Math.max(0, mlOf(e) - eb - ef);
       const tags = (eb ? '<u class="tgb">B ' + eb + '</u>' : '') + (ef ? '<u class="tgf">F ' + ef + '</u>' : '') + ((eb || ef) && eu ? '<u class="tgu">' + eu + '</u>' : '');
-      milk = box('milk', true, '&#x1F37C;', mlOf(e) + ' ml', ' data-more="' + esc(e.id) + '"', tags || (ex > 0 ? (mlOf(e) - ex) + ' + ' + ex + ' more' : ''));
-      const a = e.after, fa = ' data-follow="' + esc(e.id) + '"';
+      milk = box('milk', true, '&#x1F37C;', mlOf(e) + ' ml', ' data-card="' + esc(e.id) + '"', tags || (ex > 0 ? (mlOf(e) - ex) + ' + ' + ex + ' more' : ''));
+      const a = e.after, fa = ' data-card="' + esc(e.id) + '"';
       if (a === 'urine' || a === 'poop' || a === 'both' || a === 'none') {
         const hp = a === 'poop' || a === 'both', hu = a === 'urine' || a === 'both';
         poop = box('poop', hp, '&#x1F4A9;', hp ? 'Poop' : 'No', fa); urine = box('urine', hu, '&#x1F4A7;', hu ? 'Urine' : 'No', fa);
@@ -819,8 +840,9 @@ function renderLog(c) {
       }
     } else {
       const hp = e.diaper === 'poop' || e.diaper === 'both', hu = e.diaper === 'urine' || e.diaper === 'both';
-      milk = box('milk', false, '&#x1F37C;', 'No milk');
-      poop = box('poop', hp, '&#x1F4A9;', hp ? 'Poop' : 'No'); urine = box('urine', hu, '&#x1F4A7;', hu ? 'Urine' : 'No');
+      const da = ' data-card="' + esc(e.id) + '"';
+      milk = box('milk', false, '&#x1F37C;', 'No milk', da);
+      poop = box('poop', hp, '&#x1F4A9;', hp ? 'Poop' : 'No', da); urine = box('urine', hu, '&#x1F4A7;', hu ? 'Urine' : 'No', da);
       left.push('Diaper change only');
     }
     if (e.note) left.push(esc(e.note));
@@ -1079,12 +1101,14 @@ function wireCommon() {
 /* ---- milk: B or F switch, big number, tap tiles. No typing. ---- */
 const ML_MAX = 500;
 const mlTotal = () => ui.b + ui.f + ui.u;
+function typeRow() {
+  return '<div class="bf sm"><span>Milk type</span>' +
+    '<button type="button" class="bfb f' + (ui.sel === 'f' ? ' on' : '') + '" data-sel="f">Formula</button>' +
+    '<button type="button" class="bfb b' + (ui.sel === 'b' ? ' on' : '') + '" data-sel="b">Breast</button></div>';
+}
 function tilesHTML() {
-  return '<div class="bf">' +
-      '<button type="button" class="bfb f' + (ui.sel === 'f' ? ' on' : '') + '" data-sel="f"><i>F</i>Formula</button>' +
-      '<button type="button" class="bfb b' + (ui.sel === 'b' ? ' on' : '') + '" data-sel="b"><i>B</i>Breast milk</button></div>' +
-    '<div class="tiles"><button type="button" class="tile m" data-t="-10">&minus;10</button>' +
-      [10, 20, 30, 40, 60].map((v) => '<button type="button" class="tile" data-t="' + v + '">+' + v + '</button>').join('') + '</div>';
+  return '<div class="tiles"><button type="button" class="tile m" data-t="-10">&minus;10</button>' +
+      [10, 20, 30, 40, 60].map((v) => '<button type="button" class="tile" data-t="' + v + '">+' + v + '</button>').join('') + '</div>' + typeRow();
 }
 // Edit feed: the first amount and the milk added later, each with its own pencil
 function editMilkHTML() {
@@ -1094,6 +1118,9 @@ function editMilkHTML() {
     '<button type="button" class="pen" data-part="' + key + '" aria-label="Edit ' + label + '">&#x270E;</button></div>';
   return row('first', 'First amount', first) + row('added', 'Added later', ex) +
     '<div class="mtot"><span>Total <b>' + tot + ' ml</b></span><span class="tl">' + tags + '</span></div>' +
+    '<div class="bf sm conv"><span>Make it all</span>' +
+      '<button type="button" class="bfb f' + (tot && ui.f === tot ? ' on' : '') + '" data-conv="f">Formula</button>' +
+      '<button type="button" class="bfb b' + (tot && ui.b === tot ? ' on' : '') + '" data-conv="b">Breast</button></div>' +
     (ui.part ? '<div class="medit"><div class="mhint">' + (ui.part === 'added' ? 'Changing the added milk' : 'Changing the first amount') + '</div>' + tilesHTML() + '</div>' : '');
 }
 function milkHTML() {
@@ -1103,19 +1130,18 @@ function milkHTML() {
   const tags = (ui.b ? '<span class="tgb">B ' + ui.b + '</span>' : '') + (ui.f ? '<span class="tgf">F ' + ui.f + '</span>' : '') +
     (!add && ui.u ? '<span class="tgu">? ' + ui.u + '</span>' : '');
   const sub = add ? '<span>' + (n ? ui.base + ' + ' + n + ' = ' + (ui.base + n) + ' ml total' : 'Now ' + ui.base + ' ml') + '</span>' : '';
-  return '<div class="bf">' +
-      '<button type="button" class="bfb f' + (ui.sel === 'f' ? ' on' : '') + '" data-sel="f"><i>F</i>Formula</button>' +
-      '<button type="button" class="bfb b' + (ui.sel === 'b' ? ' on' : '') + '" data-sel="b"><i>B</i>Breast milk</button></div>' +
-    '<div class="read"><b>' + (add ? '+' : '') + n + '<small>ml</small></b><div class="rs">' +
+  return '<div class="read"><b>' + (add ? '+' : '') + n + '<small>ml</small></b><div class="rs">' +
       (tags ? '<div class="tl">' + tags + '</div>' : '') + sub +
       (n ? '<button type="button" data-clear="1">Clear</button>' : (add ? '' : '<span>Tap to add up</span>')) + '</div></div>' +
     '<div class="tiles"><button type="button" class="tile m" data-t="-10">&minus;10</button>' +
-      [10, 20, 30, 40, 60].map((v) => '<button type="button" class="tile" data-t="' + v + '">+' + v + '</button>').join('') + '</div>';
+      [10, 20, 30, 40, 60].map((v) => '<button type="button" class="tile" data-t="' + v + '">+' + v + '</button>').join('') + '</div>' + typeRow();
 }
 function wireMilk() {
   const box = $('#milkBox');
   const paint = () => { box.innerHTML = milkHTML(); if (ui.refresh) ui.refresh(); };
   box.onclick = (ev) => {
+    const cv = ev.target.closest('[data-conv]');
+    if (cv) { const t0 = mlTotal(); ui.b = cv.dataset.conv === 'b' ? t0 : 0; ui.f = cv.dataset.conv === 'f' ? t0 : 0; ui.u = 0; ui.sel = cv.dataset.conv; return paint(); }
     const pt = ev.target.closest('[data-part]');
     if (pt) { ui.part = ui.part === pt.dataset.part ? '' : pt.dataset.part; return paint(); }
     const sel = ev.target.closest('[data-sel]');
@@ -1203,33 +1229,58 @@ function logSheet() {
   };
 }
 // The confirmation: stays until he taps Done, shows exactly what was saved
-function okCard(feedId, diaId, title) {
+function okCard(feedId, diaId, title, view) {
   const f = feedId ? findEntry(feedId) : null, d = diaId ? findEntry(diaId) : null;
   if (!f && !d) return;
   const t = (f || d).ts;
   let lines = '';
+  const item = (cls, emo, ttl, sub) => '<div class="oki"><i class="' + cls + '">' + emo + '</i><div><b>' + ttl + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div></div>';
   if (f) {
     const b = bmOf(f), fo = fmOf(f), tot = mlOf(f);
-    const det = (b ? 'Breast ' + b : '') + (b && fo ? ' · ' : '') + (fo ? 'Formula ' + fo : '');
-    lines += '<div class="okl">&#x1F37C; Milk · ' + tot + ' ml</div>' + (det ? '<div class="oks">' + det + '</div>' : '');
+    const un = Math.max(0, tot - b - fo);
+    const det = [fo ? 'Formula ' + fo : '', b ? 'Breast ' + b : '', (b || fo) && un ? 'Not set ' + un : ''].filter(Boolean).join(' · ');
+    lines += item('mk', '&#x1F37C;', 'Milk · ' + tot + ' ml', det);
   }
-  if (d) lines += '<div class="okl">' + DIAPER_ICON[d.diaper] + ' ' + (DIAPER_NAME[d.diaper] || 'Diaper') + '</div>';
-  else if (f && f.after === 'none') lines += '<div class="okl">&#x2705; No diaper change</div>';
+  const dk = d ? d.diaper : (f && (f.after === 'urine' || f.after === 'poop' || f.after === 'both') ? f.after : '');
+  if (dk) lines += item('dp', DIAPER_ICON[dk], 'Diaper · ' + (DIAPER_NAME[dk] || ''), '');
+  else if (f && f.after === 'none') lines += item('no', '&#x1F6AB;', 'No diaper change', '');
+  else if (f && view) lines += item('no', '&#x2795;', 'No diaper logged yet', '');
+  const e0 = f || d;
+  if (e0 && e0.note) lines += item('nt', '&#x1F4DD;', esc(e0.note), '');
+  lines = '<div class="okls">' + lines + '</div>';
   let nxt = '';
   if (f) {
     const all = applyOps(server, queue).filter((e) => e.type === 'feed').sort((a, b) => a.ts - b.ts);
     if (!all.some((e) => e.ts > f.ts)) { const st = lastFeedingStart(all); nxt = ' · next feed ' + fmtTime(st + projectedGap(all, st)); }
   }
   const w = $('#okw');
-  w.innerHTML = '<div class="okc"><div class="okk">&#x2713;</div><h3>' + title + '</h3>' + lines +
-    '<div class="oks t">' + fmtTime(t) + nxt + '</div>' +
+  const noDia = f && !dk && f.after !== 'none';
+  w.innerHTML = view
+    ? '<div class="okc"><h3>' + fmtDate(t) + ' &middot; ' + fmtTime(t) + '</h3>' +
+      (nxt ? '<div class="okt">' + nxt.replace(' · ', '') + '</div>' : '') + lines +
+      '<div class="okg"><button type="button" id="okEdit">&#x270E; Edit</button>' + (f ? '<button type="button" id="okMore">+ Milk</button>' : '') +
+      (noDia ? '<button type="button" id="okDia">+ Diaper</button>' : '') + '<button type="button" class="pr" id="okDone">Close</button></div></div>'
+    : '<div class="okc"><div class="okk"><svg viewBox="0 0 52 52" width="38" height="38"><path d="M14 27 l8 8 l16 -18" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3>' + title + '</h3>' +
+    '<div class="okt">' + fmtTime(t) + nxt + '</div>' + lines +
     (f ? '<button type="button" class="okm" id="okMore">+ Add more milk</button>' : '') +
     '<div class="okb"><button type="button" id="okEdit">Edit</button><button type="button" class="pr" id="okDone">Done</button></div></div>';
   w.classList.add('on');
   const shut = () => w.classList.remove('on');
   $('#okDone').onclick = shut;
   if (f) $('#okMore').onclick = () => { shut(); moreSheet(f.id); };
+  const od = $('#okDia'); if (od) od.onclick = () => { shut(); afterSheet(f.id); };
+  w.onclick = (ev) => { if (ev.target === w) shut(); };
   $('#okEdit').onclick = () => { shut(); const e = f || d; startSheet(e.type, findEntry(e.id)); };
+}
+
+// Tap any box in the log: see what was logged, then edit it or add to it
+function logCard(id) {
+  const e = findEntry(id);
+  if (!e) return;
+  if (e.type === 'feed') {
+    const lk = applyOps(server, queue).find((x) => x.type === 'diaper' && x.link === e.id);
+    okCard(e.id, lk ? lk.id : '', '', true);
+  } else okCard('', e.id, '', true);
 }
 
 function feedSheet() {
@@ -1567,10 +1618,10 @@ $('#pill').onclick = () => {
 $('#refresh').onclick = () => { lastError = ''; sync('manual'); };
 $('#seg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setView(b.dataset.view); });
 $('#timeline').addEventListener('click', (e) => {
+  const card = e.target.closest('[data-card]');
+  if (card) return logCard(card.dataset.card);
   const more = e.target.closest('[data-more]');
   if (more) return moreSheet(more.dataset.more);
-  const pend = e.target.closest('[data-follow]');
-  if (pend) return afterSheet(pend.dataset.follow);
   const gap = e.target.closest('.gap');
   if (gap) return startSheet('feed', null, Number(gap.dataset.gap));
   const row = e.target.closest('.row');
