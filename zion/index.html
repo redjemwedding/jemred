@@ -1041,8 +1041,7 @@ function wireNote() {
 }
 
 function startSheet(type, entry, presetTs, from) {
-  let lastKind = 'b';
-  try { if (localStorage.getItem(LS.kind) === 'f') lastKind = 'f'; } catch (e) {}
+  const lastKind = 'f'; // formula is the default
   if (entry) {
     const b = bmOf(entry), f = fmOf(entry), tot = mlOf(entry);
     ui = { type: entry.type, id: entry.id, ts: entry.ts, b: b, f: f, u: Math.max(0, tot - b - f), sel: f > b ? 'f' : (b ? 'b' : lastKind),
@@ -1082,8 +1081,8 @@ const ML_MAX = 500;
 const mlTotal = () => ui.b + ui.f + ui.u;
 function tilesHTML() {
   return '<div class="bf">' +
-      '<button type="button" class="bfb b' + (ui.sel === 'b' ? ' on' : '') + '" data-sel="b"><i>B</i>Breast milk</button>' +
-      '<button type="button" class="bfb f' + (ui.sel === 'f' ? ' on' : '') + '" data-sel="f"><i>F</i>Formula</button></div>' +
+      '<button type="button" class="bfb f' + (ui.sel === 'f' ? ' on' : '') + '" data-sel="f"><i>F</i>Formula</button>' +
+      '<button type="button" class="bfb b' + (ui.sel === 'b' ? ' on' : '') + '" data-sel="b"><i>B</i>Breast milk</button></div>' +
     '<div class="tiles"><button type="button" class="tile m" data-t="-10">&minus;10</button>' +
       [10, 20, 30, 40, 60].map((v) => '<button type="button" class="tile" data-t="' + v + '">+' + v + '</button>').join('') + '</div>';
 }
@@ -1105,8 +1104,8 @@ function milkHTML() {
     (!add && ui.u ? '<span class="tgu">? ' + ui.u + '</span>' : '');
   const sub = add ? '<span>' + (n ? ui.base + ' + ' + n + ' = ' + (ui.base + n) + ' ml total' : 'Now ' + ui.base + ' ml') + '</span>' : '';
   return '<div class="bf">' +
-      '<button type="button" class="bfb b' + (ui.sel === 'b' ? ' on' : '') + '" data-sel="b"><i>B</i>Breast milk</button>' +
-      '<button type="button" class="bfb f' + (ui.sel === 'f' ? ' on' : '') + '" data-sel="f"><i>F</i>Formula</button></div>' +
+      '<button type="button" class="bfb f' + (ui.sel === 'f' ? ' on' : '') + '" data-sel="f"><i>F</i>Formula</button>' +
+      '<button type="button" class="bfb b' + (ui.sel === 'b' ? ' on' : '') + '" data-sel="b"><i>B</i>Breast milk</button></div>' +
     '<div class="read"><b>' + (add ? '+' : '') + n + '<small>ml</small></b><div class="rs">' +
       (tags ? '<div class="tl">' + tags + '</div>' : '') + sub +
       (n ? '<button type="button" data-clear="1">Clear</button>' : (add ? '' : '<span>Tap to add up</span>')) + '</div></div>' +
@@ -1338,8 +1337,7 @@ function afterSheet(feedId) {
 function moreSheet(feedId) {
   const feed = findEntry(feedId);
   if (!feed) return;
-  let lastKind = 'b';
-  try { if (localStorage.getItem(LS.kind) === 'f') lastKind = 'f'; } catch (e) {}
+  const lastKind = 'f'; // formula is the default
   ui = { type: 'more', feedId: feedId, base: mlOf(feed), b: 0, f: 0, u: 0, sel: lastKind };
   $('#sheet').innerHTML =
     '<div class="grab"></div><h2>Add more milk</h2>' +
