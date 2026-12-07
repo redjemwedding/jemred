@@ -433,6 +433,19 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .atile.sel{border-color:#1fb26b;box-shadow:0 0 0 1px #1fb26b inset}
 .atile.sel::after{content:"\2713";position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;background:#1fb26b;color:#fff;font-size:13px;font-weight:800;line-height:20px;text-align:center}
 .atile i{font-size:28px}
+.sheet{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.sheet:not(.on){visibility:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s .28s}
+.xrow{position:sticky;top:0;height:0;z-index:3;text-align:right;overflow:visible}
+.xbtn{position:relative;top:0;width:34px;height:34px;border:0;border-radius:50%;background:var(--fill);color:var(--ink);font-size:16px;line-height:34px;padding:0;margin:-2px 0 0 auto;display:block}
+.sheet h2{padding-right:44px}
+.mrow{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:var(--fill);margin-top:8px;border:2px solid transparent}
+.mrow.on{border-color:var(--feed);background:var(--feed-soft)}
+.mrow span{flex:1;font-weight:600}.mrow b{font-size:20px}.mrow b small{font-size:13px;font-weight:600;opacity:.6}
+.pen{width:38px;height:38px;border:0;border-radius:50%;background:var(--feed-soft);color:var(--feed);font-size:19px;line-height:38px;padding:0;flex:none}
+.mrow.on .pen{background:var(--feed);color:#fff}
+.mtot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 4px 0;font-size:14px;color:var(--muted)}
+.mtot b{color:var(--ink);font-size:16px}.mtot .tl{display:flex;gap:6px}
+.medit{margin-top:10px}.mhint{font-size:12.5px;font-weight:700;color:var(--feed);margin:0 2px 8px}
 </style>
 </head>
 <body>
@@ -974,16 +987,41 @@ function deleteEntry(id) { queue.push({ op: 'delete', id: id }); persist(); rend
 function findEntry(id) { return applyOps(server, queue).find((e) => e.id === id); }
 
 /* ---------- sheet ---------- */
-function openSheet() { $('#scrim').classList.add('on'); $('#sheet').classList.add('on'); }
+function openSheet() {
+  const sh = $('#sheet');
+  if (!sh.querySelector('.xrow')) sh.insertAdjacentHTML('afterbegin', '<div class="xrow"><button type="button" class="xbtn" aria-label="Close">&#x2715;</button></div>');
+  sh.style.transform = ''; sh.style.transition = ''; sh.scrollTop = 0;
+  $('#scrim').classList.add('on'); sh.classList.add('on');
+}
+// Swipe down on the sheet (when it is scrolled to the top) to close it
+(function () {
+  const sh = $('#sheet'); let y0 = null, dy = 0;
+  sh.addEventListener('click', (e) => { if (e.target.closest('.xbtn')) closeSheet(); });
+  sh.addEventListener('touchstart', (e) => {
+    const t = e.target;
+    y0 = (sh.scrollTop <= 0 && !t.closest('input,select,textarea')) ? e.touches[0].clientY : null; dy = 0;
+  }, { passive: true });
+  sh.addEventListener('touchmove', (e) => {
+    if (y0 == null) return;
+    dy = e.touches[0].clientY - y0;
+    if (dy > 0) { sh.style.transition = 'none'; sh.style.transform = 'translateY(' + dy + 'px)'; if (e.cancelable) e.preventDefault(); }
+  }, { passive: false });
+  sh.addEventListener('touchend', () => {
+    if (y0 == null) return;
+    sh.style.transition = '';
+    if (dy > 90) closeSheet(); else sh.style.transform = '';
+    y0 = null; dy = 0;
+  });
+})();
 function closeSheet() {
-  $('#scrim').classList.remove('on'); $('#sheet').classList.remove('on'); ui = null;
+  $('#scrim').classList.remove('on'); $('#sheet').classList.remove('on'); $('#sheet').style.transform = ''; ui = null;
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
 }
 $('#scrim').addEventListener('click', closeSheet);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
 
 function timeBlock(label) {
-  const picks = [['Now', 0], ['10 min ago', 10], ['30 min ago', 30], ['1 hr ago', 60], ['2 hr ago', 120], ['3 hr ago', 180]];
+  const picks = [['Now', 0], ['10 min ago', 10], ['30 min ago', 30]];
   return '<label>' + (label || 'When') + '</label><div class="tbox"><input type="datetime-local" id="fTime" value="' + toInput(ui.ts) + '"></div>' +
     '<div class="ago">' + picks.map((p) => '<button type="button" data-ago="' + p[1] + '">' + p[0] + '</button>').join('') + '</div>';
 }
@@ -1042,7 +1080,25 @@ function wireCommon() {
 /* ---- milk: B or F switch, big number, tap tiles. No typing. ---- */
 const ML_MAX = 500;
 const mlTotal = () => ui.b + ui.f + ui.u;
+function tilesHTML() {
+  return '<div class="bf">' +
+      '<button type="button" class="bfb b' + (ui.sel === 'b' ? ' on' : '') + '" data-sel="b"><i>B</i>Breast milk</button>' +
+      '<button type="button" class="bfb f' + (ui.sel === 'f' ? ' on' : '') + '" data-sel="f"><i>F</i>Formula</button></div>' +
+    '<div class="tiles"><button type="button" class="tile m" data-t="-10">&minus;10</button>' +
+      [10, 20, 30, 40, 60].map((v) => '<button type="button" class="tile" data-t="' + v + '">+' + v + '</button>').join('') + '</div>';
+}
+// Edit feed: the first amount and the milk added later, each with its own pencil
+function editMilkHTML() {
+  const tot = mlTotal(), ex = Math.min(ui.extra || 0, tot), first = tot - ex;
+  const tags = (ui.b ? '<span class="tgb">B ' + ui.b + '</span>' : '') + (ui.f ? '<span class="tgf">F ' + ui.f + '</span>' : '') + (ui.u ? '<span class="tgu">? ' + ui.u + '</span>' : '');
+  const row = (key, label, val) => '<div class="mrow' + (ui.part === key ? ' on' : '') + '"><span>' + label + '</span><b>' + val + '<small> ml</small></b>' +
+    '<button type="button" class="pen" data-part="' + key + '" aria-label="Edit ' + label + '">&#x270E;</button></div>';
+  return row('first', 'First amount', first) + row('added', 'Added later', ex) +
+    '<div class="mtot"><span>Total <b>' + tot + ' ml</b></span><span class="tl">' + tags + '</span></div>' +
+    (ui.part ? '<div class="medit"><div class="mhint">' + (ui.part === 'added' ? 'Changing the added milk' : 'Changing the first amount') + '</div>' + tilesHTML() + '</div>' : '');
+}
 function milkHTML() {
+  if (ui.edit && ui.type === 'feed') return editMilkHTML();
   const add = ui.type === 'more';
   const n = add ? ui.b + ui.f : mlTotal();
   const tags = (ui.b ? '<span class="tgb">B ' + ui.b + '</span>' : '') + (ui.f ? '<span class="tgf">F ' + ui.f + '</span>' : '') +
@@ -1061,20 +1117,29 @@ function wireMilk() {
   const box = $('#milkBox');
   const paint = () => { box.innerHTML = milkHTML(); if (ui.refresh) ui.refresh(); };
   box.onclick = (ev) => {
+    const pt = ev.target.closest('[data-part]');
+    if (pt) { ui.part = ui.part === pt.dataset.part ? '' : pt.dataset.part; return paint(); }
     const sel = ev.target.closest('[data-sel]');
     if (sel) { ui.sel = sel.dataset.sel; return paint(); }
     if (ev.target.closest('[data-clear]')) { ui.b = ui.f = ui.u = 0; return paint(); }
     const t = ev.target.closest('[data-t]');
     if (!t) return;
     const d = Number(t.dataset.t);
+    const editF = ui.edit && ui.type === 'feed', snap = [ui.b, ui.f, ui.u], was = mlTotal();
     if (d > 0) {
       const have = ui.type === 'more' ? ui.base + ui.b + ui.f : mlTotal();
       if (have + d > ML_MAX) return toast('That is more than ' + ML_MAX + ' ml');
       ui[ui.sel] += d;
     } else {
-      let left = -d;
+      let left = (editF && ui.part === 'added') ? Math.min(-d, ui.extra || 0) : -d;
+      if (!left) return toast('Nothing added yet to take off');
       const x = Math.min(ui[ui.sel], left); ui[ui.sel] -= x; left -= x;
       if (left && ui.u) ui.u -= Math.min(ui.u, left);
+    }
+    if (editF) {
+      const diff = mlTotal() - was;
+      if (ui.part === 'added') ui.extra = Math.max(0, (ui.extra || 0) + diff);
+      else if (mlTotal() < (ui.extra || 0)) { ui.b = snap[0]; ui.f = snap[1]; ui.u = snap[2]; toast('The first amount cannot go below 0'); }
     }
     tick(); paint();
   };
