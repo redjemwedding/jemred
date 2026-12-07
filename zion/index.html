@@ -211,7 +211,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   align-items:center;gap:12px;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
   box-shadow:0 10px 30px rgba(0,0,0,.28);opacity:0;transform:translateY(10px);pointer-events:none;transition:.2s}
 .toast.on{opacity:1;transform:none;pointer-events:auto}
-.toast button{border:0;background:none;color:#7cc0ff;font-weight:700;font-size:15px}
+.toast button{border:0;background:none;color:#7cc0ff;font-weight:700;font-size:15px;white-space:nowrap;flex:none}
 /* ===== Fixed screen: the top part and buttons stay, only the log list scrolls ===== */
 [hidden]{display:none!important}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
@@ -342,6 +342,97 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .atile.sel{border-color:var(--feed)}.atile:active{transform:scale(.96)}
 .tdet{margin-top:12px}.tdet summary{font-size:13.5px;color:var(--muted);padding:4px 0;list-style:none}
 .tdet summary::-webkit-details-marker{display:none}
+
+/* ===== v9: bell, timing pill, tap-only milk, B and F ===== */
+.toast.top{top:calc(env(safe-area-inset-top) + 12px);bottom:auto;transform:translateY(-10px)}
+.toast.top.on{transform:none}
+.icon-btn{position:relative}
+.badge{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;border-radius:9px;padding:0 5px;background:var(--bad);color:#fff;
+  font-size:11px;font-weight:800;display:grid;place-items:center;border:2px solid #eef3ff;line-height:1}
+@media (prefers-color-scheme:dark){.badge{border-color:#0a0b10}}
+.top .right{gap:7px}
+.gpill{border:0;background:var(--feed-soft);color:var(--feed);font-size:11.5px;font-weight:700;border-radius:10px;padding:4px 9px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.gpill:active{transform:scale(.97)}
+.tw .at{display:flex;flex-direction:column;align-items:center;gap:5px}
+/* time field must never be wider than the pop-up */
+.sheet input[type=datetime-local]{display:block;width:100%;max-width:100%;min-width:0;-webkit-appearance:none;appearance:none;
+  text-align:center;height:48px;padding:0 8px;overflow:hidden;line-height:48px}
+.sheet input[type=datetime-local]::-webkit-date-and-time-value{text-align:center;min-width:0;margin:0 auto}
+.sheet input[type=datetime-local]::-webkit-datetime-edit{padding:0;max-width:100%}
+.tbox{display:block;width:100%;max-width:100%;overflow:hidden;border-radius:14px}
+.ago{grid-template-columns:repeat(3,minmax(0,1fr))}
+.rem{font-size:14px;font-weight:700;color:var(--warn);margin:3px 0 0}
+/* B / F switch, readout and tap tiles */
+.bf{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bfb{height:52px;min-width:0;border-radius:15px;border:2px solid transparent;background:var(--fill);display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:15.5px}
+.bfb i{font-style:normal;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-weight:800;font-size:15px;color:#10131f}
+.bfb.b i{background:#ff86b0}.bfb.f i{background:#4fd9cb}
+.bfb.b.on{border-color:#ff86b0;background:rgba(255,134,176,.18)}.bfb.f.on{border-color:#4fd9cb;background:rgba(79,217,203,.18)}
+.bfb:active{transform:scale(.97)}
+.read{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;border-radius:18px;background:var(--feed-soft);border:2px solid var(--feed);padding:8px 16px;min-height:68px}
+.read b{font-size:42px;line-height:1;color:var(--feed);font-weight:800;letter-spacing:-1px;white-space:nowrap}
+.read b small{font-size:20px;font-weight:700;letter-spacing:0;margin-left:3px}
+.read .rs{text-align:right;display:flex;flex-direction:column;gap:5px;align-items:flex-end;font-size:13.5px;color:var(--muted);min-width:0}
+.read .rs .tl{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.read .rs button{border:0;background:none;color:var(--muted);font-size:13.5px;font-weight:700;padding:2px 0}
+.tgb,.tgf,.tgu{display:inline-block;text-decoration:none;font-size:13px;font-weight:800;padding:2px 8px;border-radius:9px;line-height:1.3}
+.tgb{background:rgba(255,134,176,.24);color:#c93a73}.tgf{background:rgba(79,217,203,.26);color:#0b7f75}.tgu{background:var(--fill);color:var(--muted)}
+@media (prefers-color-scheme:dark){.tgb{color:#ffb3cf}.tgf{color:#9ff0e8}}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.tile{height:52px;border:0;border-radius:14px;background:var(--feed-soft);color:var(--feed);font-size:20px;font-weight:800;padding:0}
+.tile.m{background:rgba(255,69,58,.14);color:var(--bad)}
+.tile:active{transform:scale(.96)}
+.nx2{margin-top:10px;font-size:14px;color:var(--muted);text-align:center;min-height:20px}.nx2 b{color:var(--feed)}
+.lnk{display:block;background:none;border:0;color:var(--muted);font-size:15px;font-weight:600;padding:12px 0 0;text-align:left}
+.sq .x{display:flex;gap:4px;align-items:center;justify-content:center;flex-wrap:nowrap;white-space:nowrap}
+.sq .x .tgb,.sq .x .tgf,.sq .x .tgu{font-size:11px;padding:1px 6px;border-radius:7px}
+.at4.sm .atile{height:66px}.at4.sm .atile i{font-size:22px}
+.type{padding:20px 6px;font-size:16px}.type i{font-size:32px}
+.sheet .primary.off{opacity:.55}
+/* timing settings */
+.rw2{margin-top:10px;border-radius:18px;background:var(--fill);padding:10px 12px 12px}
+.rw2 .nm{display:flex;align-items:center;gap:9px;font-weight:700;font-size:15px}
+.rw2 .nm i{font-style:normal;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:13px;color:#10131f}
+.rw2 .nm i.b{background:#ff86b0}.rw2 .nm i.f{background:#4fd9cb}.rw2 .nm i.m{background:linear-gradient(90deg,#ff86b0 50%,#4fd9cb 50%)}.rw2 .nm i.r{background:#ffb35c}
+.stp{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;gap:10px;margin-top:8px;align-items:center}
+.stp button{height:52px;border:0;border-radius:15px;background:var(--glass-strong);font-size:26px;font-weight:700;padding:0}
+.stp button:active{transform:scale(.95)}
+.stp .v2{height:52px;border-radius:15px;background:var(--feed-soft);border:2px solid var(--feed);color:var(--feed);display:flex;align-items:center;justify-content:center;font-size:25px;font-weight:800}
+.stp .v2 small{font-size:14px;font-weight:600;margin-left:4px}
+/* bell list */
+.th{display:flex;justify-content:space-between;align-items:center}
+.th button{background:none;border:0;color:var(--feed);font-weight:700;font-size:15px;padding:6px 0}
+.nday{font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:14px 0 8px}
+.nit{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:12px;border-radius:18px;background:var(--fill);border:1.5px solid transparent;margin-bottom:8px;position:relative;min-width:0}
+.nit.new{background:var(--feed-soft);border-color:var(--feed)}
+.nit .ic9{width:44px;height:44px;border-radius:13px;background:var(--feed-soft);display:grid;place-items:center;font-size:22px;flex:none}
+.nit .tx{min-width:0;flex:1}.nit h3{margin:0;font-size:16px;font-weight:700}.nit p{margin:2px 0 0;font-size:13.5px;color:var(--muted)}
+.nit .tm{font-size:13px;color:var(--muted);white-space:nowrap;flex:none}
+.nit.new .tm{color:var(--feed);font-weight:700}
+.pushbox{margin-top:14px;border-radius:18px;background:var(--fill);padding:12px 14px;font-size:14px;color:var(--muted);line-height:1.45}
+.pushbox b{color:var(--ink)}
+.pushbox .pbtn{display:block;width:100%;margin-top:10px;border:0;border-radius:14px;padding:13px;font-size:16px;font-weight:700;color:#fff;background:linear-gradient(180deg,#3a97ff,#0a6be0)}
+.pushbox .prow{display:flex;gap:10px;margin-top:10px}
+.pushbox .prow button{flex:1;border:0;border-radius:12px;padding:11px;font-size:15px;font-weight:700;background:var(--glass-strong);color:var(--ink)}
+
+/* v10: Add log + confirmation card */
+.sheet label em{font-style:normal;font-weight:500;opacity:.55;font-size:12px;margin-left:6px}
+.okw{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.55)}
+.okw.on{display:flex}
+.okc{width:100%;max-width:340px;background:var(--glass-strong);border:1px solid var(--glass-edge);-webkit-backdrop-filter:blur(34px) saturate(190%);backdrop-filter:blur(34px) saturate(190%);color:var(--ink);border-radius:26px;padding:26px 20px 18px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.okk{width:66px;height:66px;border-radius:50%;background:#1fb26b;color:#fff;margin:0 auto 12px;font-size:38px;line-height:66px}
+.okc h3{margin:0 0 8px;font-size:23px;font-weight:800}
+.okl{font-size:18px;font-weight:700;margin-top:10px}
+.oks{font-size:13.5px;opacity:.7;margin-top:3px}.oks.t{margin-top:12px}
+.okb{display:flex;gap:10px;margin-top:12px}
+.okm{width:100%;margin-top:16px;border:1.5px dashed var(--feed);background:var(--feed-soft);color:var(--feed);border-radius:14px;padding:13px;font-size:15.5px;font-weight:700}
+.okb button{flex:1;border:0;border-radius:14px;padding:14px;font-size:16px;font-weight:700;background:var(--fill);color:var(--ink)}
+.okb button.pr{background:#2f7bff;color:#fff}
+.fab .big{width:100%}
+.atile{position:relative}
+.atile.sel{border-color:#1fb26b;box-shadow:0 0 0 1px #1fb26b inset}
+.atile.sel::after{content:"\2713";position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;background:#1fb26b;color:#fff;font-size:13px;font-weight:800;line-height:20px;text-align:center}
+.atile i{font-size:28px}
 </style>
 </head>
 <body>
@@ -353,6 +444,7 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
     </div>
     <div class="right">
       <div class="pill glass" id="pill"><span class="dot"></span><span id="pillText">Synced</span></div>
+      <button class="icon-btn glass" id="bell" aria-label="Reminders">&#x1F514;<span class="badge" id="badge" hidden></span></button>
       <button class="icon-btn glass" id="refresh" aria-label="Refresh">&#x21bb;</button>
     </div>
   </div>
@@ -375,12 +467,12 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 </div>
 
 <div class="fab"><div class="in">
-  <button class="big feed" id="addFeed">&#x1F37C; Feed</button>
-  <button class="big dia" id="addDia">&#x1F4A7; Diaper</button>
+  <button class="big feed" id="addFeed">+ Add log</button>
 </div></div>
 
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+<div class="okw" id="okw"></div>
 <div class="toast" id="toast"><span id="toastText"></span><button id="toastBtn"></button></div>
 
 <script>
@@ -403,14 +495,16 @@ const CONFIG = { API_URL: 'https://script.google.com/macros/s/AKfycbxuqU9NJM3Crc
 })();
 /* ================================== */
 
-const LS = { server: 'zion.server', queue: 'zion.queue', pass: 'zion.pass', snooze: 'zion.snooze', rev: 'zion.rev' };
+const LS = { server: 'zion.server', queue: 'zion.queue', pass: 'zion.pass', snooze: 'zion.snooze', rev: 'zion.rev',
+  settings: 'zion.settings', read: 'zion.read', push: 'zion.push', kind: 'zion.kind' };
 const $ = (s) => document.querySelector(s);
 const pad = (n) => String(n).padStart(2, '0');
 const HOUR = 3600000, DAY = 86400000;
-const PREP_MIN = 20; // heads-up this many minutes before the projected feed
-// Feeds are planned every 2.5 hours (150 minutes). Change this number to change the interval.
-// Set it to 0 to go back to the automatic average of Zion's own recent gaps.
-const FIXED_GAP_MIN = 150;
+// Start values for the timing settings (minutes). They can be changed in the app (tap the small label under the ring)
+// and the new values are kept in the Google Sheet, so every phone and the reminder use the same numbers.
+const DEFAULT_SET = { gapB: 150, gapM: 165, gapF: 180, lead: 20 };
+// Public key for phone reminders (the matching private key lives only in GitHub, see PUSH-SETUP.txt)
+const VAPID_PUBLIC = 'BEjbE6hMUBCl6fpf3ikXp_fWshxScRzdcDJL6spDfVwfzbpDiHTxZMqS1TwCq_hQBxbAq5fp9VLqKAunU6DGxsE';
 
 function load(key, fallback) {
   try { const v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; }
@@ -437,17 +531,25 @@ let snooze = load(LS.snooze, {});
 let pass = localStorage.getItem(LS.pass) || '';
 let rev = localStorage.getItem(LS.rev) || '';
 let hasLoaded = localStorage.getItem(LS.server) !== null;
+let setServer = load(LS.settings, null);
+let readTs = Number(localStorage.getItem(LS.read)) || 0;
 let syncing = false, lastError = '';
 let ui = null;
 let view = 'log';
 
 const NEEDS_SETUP = !CONFIG.API_URL || CONFIG.API_URL.indexOf('PASTE_') === 0;
 
+// Timing settings: start values, then the copy from the sheet, then any change still waiting to be sent.
+function cfg() {
+  let c = Object.assign({}, DEFAULT_SET, setServer || {});
+  queue.forEach((o) => { if (o.op === 'settings') c = Object.assign(c, o.settings); });
+  return c;
+}
 function applyOps(list, ops) {
   const map = new Map(list.map((e) => [e.id, e]));
   ops.forEach((op) => {
     if (op.op === 'delete') map.delete(op.id);
-    else map.set(op.entry.id, Object.assign({}, map.get(op.entry.id) || {}, op.entry));
+    else if (op.op === 'save') map.set(op.entry.id, Object.assign({}, map.get(op.entry.id) || {}, op.entry));
   });
   return Array.from(map.values());
 }
@@ -481,7 +583,10 @@ async function sync(full) {
       syncing = false; busy = false; renderStatus(); askPass(true); return;
     }
     if (!data.ok) throw new Error(data.error || 'Server error');
-    if (!data.unchanged) { server = data.entries; rev = data.rev || ''; }
+    if (!data.unchanged) {
+      server = data.entries; rev = data.rev || '';
+      if (data.settings) { setServer = data.settings; try { localStorage.setItem(LS.settings, JSON.stringify(setServer)); } catch (e) {} }
+    }
     queue = queue.slice(sent.length);
     hasLoaded = true; lastError = ''; serverProblem = '';
     persist();
@@ -548,7 +653,6 @@ const DIAPER_ICON = { urine: '&#x1F4A7;', poop: '&#x1F4A9;', both: '&#x1F4A7;&#x
 const mlOf = (e) => (e.type === 'feed' ? Number(e.amount_ml) || 0 : 0);
 const sumMl = (a) => a.reduce((s, e) => s + mlOf(e), 0);
 
-const isNightTs = (ts) => { const h = Math.floor(((ts + TZ_OFF) % DAY) / HOUR); return h >= 21 || h < 6; };
 // Feeds less than 30 minutes apart (a top-up) count as one feeding. Timing runs from the start of each feeding.
 const SESSION_MS = 30 * 60000;
 function sessionStarts(feedsAsc) {
@@ -570,18 +674,32 @@ function typicalGap(allAsc) {
   const g = feedGaps(feeds);
   return g.length >= 4 ? median(g.slice(-10)) : null;
 }
-// Projected gap after a feeding: the middle of the last 8 gaps that began at the same time of day
-// (day or night) when there are at least 3, otherwise the middle of the last 10 gaps. Matches Code.gs.
-function projectedGap(allAsc, fromTs) {
-  if (FIXED_GAP_MIN > 0) return FIXED_GAP_MIN * 60000;
-  const feeds = allAsc.filter((e) => e.type === 'feed' && e.ts >= Date.now() - 7 * DAY);
-  const st = sessionStarts(feeds), same = [];
-  for (let i = 1; i < st.length; i++) {
-    const d = st[i] - st[i - 1];
-    if (d <= 12 * HOUR && isNightTs(st[i - 1]) === isNightTs(fromTs)) same.push(d);
+// Breast milk (B) and formula (F) amounts. Anything not marked B or F (older logs) counts as "untyped".
+const bmOf = (e) => Number(e.breast_ml) || 0;
+const fmOf = (e) => Number(e.formula_ml) || 0;
+const KIND_NAME = { b: 'breast', f: 'formula', m: 'mixed' };
+// The feeds that belong to the feeding starting at startTs
+function sessionOf(allAsc, startTs) {
+  const out = []; let prev = null;
+  for (const f of allAsc) {
+    if (f.type !== 'feed' || f.ts < startTs) continue;
+    if (prev !== null && f.ts - prev >= SESSION_MS) break;
+    out.push(f); prev = f.ts;
   }
-  return same.length >= 3 ? median(same.slice(-8)) : typicalGap(allAsc);
+  return out;
 }
+function kindOf(feeds) {
+  const b = feeds.reduce((t, e) => t + bmOf(e), 0), f = feeds.reduce((t, e) => t + fmOf(e), 0);
+  return { kind: b && f ? 'm' : b ? 'b' : f ? 'f' : 'm', typed: !!(b || f) };
+}
+function gapMs(kind) { const c = cfg(); return (kind === 'b' ? c.gapB : kind === 'f' ? c.gapF : c.gapM) * 60000; }
+// Time until the next feed: set by what he drank at the last feeding (breast milk, formula or both)
+function gapInfo(allAsc, startTs) {
+  const k = kindOf(sessionOf(allAsc, startTs));
+  return { ms: gapMs(k.kind), kind: k.kind, typed: k.typed };
+}
+function projectedGap(allAsc, startTs) { return gapInfo(allAsc, startTs).ms; }
+const gShort = (ms) => { const m = Math.round(ms / 60000), h = Math.floor(m / 60), r = m % 60; return h + 'h' + (r ? pad(r) : ''); };
 // Start of the latest feeding (walks back over top-ups)
 function lastFeedingStart(allAsc) {
   const feeds = allAsc.filter((e) => e.type === 'feed');
@@ -608,6 +726,7 @@ function render() {
     ? '<div class="notice glass" data-setup="1">Not connected to the Google Sheet yet. <b>Tap here</b> to paste the Web app link.</div>' : (serverProblem ? '<div class="notice glass">' + esc(serverProblem) + '</div>' : '');
   const c = compute();
   renderLog(c); if (view === 'trends') renderTrends(c);
+  renderBadge(c);
   checkAlarms(c);
 }
 
@@ -621,7 +740,7 @@ const hms = (ms) => {
 function updateTimer() {
   const val = $('#tmVal'); if (!val || !T.due) return;
   const left = T.due - Date.now();
-  const stage = left > PREP_MIN * 60000 ? 'n' : (left > 0 ? 'o' : 'r');
+  const stage = left > cfg().lead * 60000 ? 'n' : (left > 0 ? 'o' : 'r');
   const wrap = $('#tmWrap'); if (wrap.className !== 'tw ' + stage) wrap.className = 'tw ' + stage;
   $('#tmLb').textContent = stage === 'n' ? 'Next feed' : (stage === 'o' ? 'Milk ready' : 'Overdue');
   val.textContent = left > 0 ? hms(left) : '+' + hms(-left);
@@ -629,7 +748,6 @@ function updateTimer() {
   const frac = left > 0 && T.proj ? Math.min(1, left / T.proj) : 1;
   $('#tmRing').style.strokeDashoffset = String(314 * (1 - frac));
 }
-setInterval(() => { if (!document.hidden) updateTimer(); }, 1000);
 function renderLog(c) {
   const list = c.list, typical = c.typical;
   const waiting = new Set(queue.filter((o) => o.op === 'save').map((o) => o.entry.id));
@@ -637,28 +755,12 @@ function renderLog(c) {
   const lastDia = list.find((e) => e.type === 'diaper');
 
   const feedStart = lastFeed ? lastFeedingStart(c.all) : null;
-  const proj = lastFeed ? projectedGap(c.all, feedStart) : null;
+  const info = feedStart ? gapInfo(c.all, feedStart) : null;
+  const proj = info ? info.ms : null;
   const dueAt = feedStart && proj ? feedStart + proj : null;
+  const pill = '<button type="button" class="gpill" data-timing="1">' +
+    (info ? (info.typed ? 'After ' + KIND_NAME[info.kind] : 'Usual gap') + ' &middot; ' + gShort(info.ms) : 'Feed timing') + ' &rsaquo;</button>';
 
-  // reminders and things that may have been forgotten
-  let banners = '';
-  if (hasLoaded) {
-    const since = feedStart ? Date.now() - feedStart : 0;
-    const lateLimit = Math.max(2.5 * HOUR, (proj || 2.7 * HOUR) * 1.5);
-    if (lastFeed && since > lateLimit && !isSnoozed('feed')) {
-      banners += '<div class="banner glass"><div><b>No feed logged for ' + dur(since) + '</b><span>Forgot to log one? Set the time it really happened.</span></div>' +
-        '<div class="bb"><button class="go" data-act="addfeed">Add feed</button><button data-act="snooze" data-k="feed">Later</button></div></div>';
-    } else if (dueAt && Date.now() >= dueAt - PREP_MIN * 60000 && !isSnoozed('due')) {
-      const mins = Math.round((dueAt - Date.now()) / 60000);
-      banners += '<div class="banner glass info"><div><b>' + (mins > 0 ? 'Get the milk ready' : 'Feed time is here') + '</b>' +
-        '<span>' + (mins > 0 ? 'Next feed around ' + fmtTime(dueAt) + ', in ' + mins + ' min' : 'It was due around ' + fmtTime(dueAt)) + '. Prepare before he starts crying.</span></div>' +
-        '<div class="bb"><button class="go" data-act="addfeed">Log feed</button><button data-act="snooze" data-k="due" data-m="30">Later</button></div></div>';
-    }
-    if (lastDia && Date.now() - lastDia.ts > 5 * HOUR && !isSnoozed('diaper') && !banners) {
-      banners += '<div class="banner glass"><div><b>No diaper change logged for ' + dur(Date.now() - lastDia.ts) + '</b></div>' +
-        '<div class="bb"><button class="go" data-act="adddia">Add change</button><button data-act="snooze" data-k="diaper">Later</button></div></div>';
-    }
-  }
   P('#banners').html = ''; // the countdown card shows get-ready and overdue; no extra banners
 
   // status card: last feed, last diaper, and the live countdown to the next feed
@@ -669,9 +771,9 @@ function renderLog(c) {
     : '<div class="it d"><div class="k">Last diaper</div><div class="a">None yet</div><div class="s">&nbsp;</div></div>';
   const right = dueAt
     ? '<div class="tw n" id="tmWrap"><div class="ring"><svg viewBox="0 0 112 112"><circle class="bg" cx="56" cy="56" r="50"/><circle class="fg" id="tmRing" cx="56" cy="56" r="50"/></svg>' +
-      '<div class="in2"><div class="lb2" id="tmLb">Next feed</div><div class="tm2" id="tmVal">--</div></div></div><div class="at" id="tmAt"></div></div>'
+      '<div class="in2"><div class="lb2" id="tmLb">Next feed</div><div class="tm2" id="tmVal">--</div></div></div><div class="at"><span id="tmAt"></span>' + pill + '</div></div>'
     : '<div class="tw n"><div class="ring"><svg viewBox="0 0 112 112"><circle class="bg" cx="56" cy="56" r="50"/></svg><div class="in2"><div class="lb2">Next feed</div><div class="tm2">--</div></div></div>' +
-      '<div class="at">' + (lastFeed ? 'Log a few more feeds' : 'Log a feed to start') + '</div></div>';
+      '<div class="at"><span>' + (lastFeed ? 'Waiting for data' : 'Log a feed to start') + '</span>' + pill + '</div></div>';
   P('#sums').html = '<div class="lft">' + feedLine + '<div class="sp"></div>' + diaLine + '</div><div class="rgt">' + right + '</div>';
   updateTimer();
 
@@ -686,8 +788,9 @@ function renderLog(c) {
     const box = (cls, on, emoji, label, attr, sub) => '<div class="sq ' + cls + (on ? ' on' : ' off') + '"' + (attr || '') + '><span class="e">' + emoji + '</span><span class="v">' + label + '</span>' + (sub ? '<span class="x">' + sub + '</span>' : '') + '</div>';
     const ask = (id, label) => '<div class="sq ask" data-follow="' + esc(id) + '"><span class="e">&#x2754;</span><span class="v">' + label + '</span></div>';
     if (e.type === 'feed') {
-      const ex = Math.min(Number(e.extra) || 0, mlOf(e));
-      milk = box('milk', true, '&#x1F37C;', mlOf(e) + ' ml', ' data-more="' + esc(e.id) + '"', ex > 0 ? (mlOf(e) - ex) + ' + ' + ex + ' more' : '');
+      const ex = Math.min(Number(e.extra) || 0, mlOf(e)), eb = bmOf(e), ef = fmOf(e), eu = Math.max(0, mlOf(e) - eb - ef);
+      const tags = (eb ? '<u class="tgb">B ' + eb + '</u>' : '') + (ef ? '<u class="tgf">F ' + ef + '</u>' : '') + ((eb || ef) && eu ? '<u class="tgu">' + eu + '</u>' : '');
+      milk = box('milk', true, '&#x1F37C;', mlOf(e) + ' ml', ' data-more="' + esc(e.id) + '"', tags || (ex > 0 ? (mlOf(e) - ex) + ' + ' + ex + ' more' : ''));
       const a = e.after, fa = ' data-follow="' + esc(e.id) + '"';
       if (a === 'urine' || a === 'poop' || a === 'both' || a === 'none') {
         const hp = a === 'poop' || a === 'both', hu = a === 'urine' || a === 'both';
@@ -815,6 +918,7 @@ function toast(text, actionLabel, action) {
   b.textContent = actionLabel || '';
   b.style.display = actionLabel ? '' : 'none';
   b.onclick = () => { $('#toast').classList.remove('on'); if (action) action(); };
+  $('#toast').classList.toggle('top', $('#sheet').classList.contains('on'));
   $('#toast').classList.add('on');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => $('#toast').classList.remove('on'), actionLabel ? 6000 : Math.max(2800, text.length * 60));
@@ -846,30 +950,21 @@ function chime(strong) {
   } catch (e) { return false; }
 }
 
-// Heads-up while the app is open: once at the prepare time, once at the projected feed time.
+// One heads-up while the app is open: "get the milk ready", a few minutes before the next feed is due.
 let chimed = load('zion.chimed', {});
 function checkAlarms(c) {
   if (document.hidden || !hasLoaded) return;
   const lastFeed = c.list.find((e) => e.type === 'feed');
   if (!lastFeed) return;
   const start = lastFeedingStart(c.all);
-  const proj = projectedGap(c.all, start);
-  if (!proj) return;
-  const dueAt = start + proj, now = Date.now();
+  const dueAt = start + projectedGap(c.all, start), now = Date.now();
   const key = 'f' + start;
   if (chimed.key !== key) chimed = { key: key };
-  let stage = null;
-  if (now >= dueAt + 30 * 60000) stage = null;
-  else if (now >= dueAt) stage = 'due';
-  else if (now >= dueAt - PREP_MIN * 60000) stage = 'prep';
-  if (!stage || chimed[stage]) return;
-  chimed[stage] = true;
-  if (stage === 'due') chimed.prep = true;
+  if (chimed.prep || now < dueAt - cfg().lead * 60000 || now >= dueAt + 30 * 60000) return;
+  chimed.prep = true;
   try { localStorage.setItem('zion.chimed', JSON.stringify(chimed)); } catch (e) {}
-  chime(stage === 'due');
-  toast(stage === 'prep' ? 'Get the milk ready. Feed projected around ' + fmtTime(dueAt)
-                         : 'Feed time. Projected around ' + fmtTime(dueAt),
-        'Log feed', () => startSheet('feed'));
+  chime(false);
+  if (!$('#sheet').classList.contains('on') && !$('#okw').classList.contains('on')) toast('Get the milk ready. Next feed due ' + fmtTime(dueAt), 'Log feed', () => startSheet('feed', null, null, dueAt));
 }
 
 /* ---------- changes ---------- */
@@ -889,26 +984,45 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet
 
 function timeBlock(label) {
   const picks = [['Now', 0], ['10 min ago', 10], ['30 min ago', 30], ['1 hr ago', 60], ['2 hr ago', 120], ['3 hr ago', 180]];
-  return '<label>' + (label || 'When') + '</label><input type="datetime-local" id="fTime" value="' + toInput(ui.ts) + '">' +
+  return '<label>' + (label || 'When') + '</label><div class="tbox"><input type="datetime-local" id="fTime" value="' + toInput(ui.ts) + '"></div>' +
     '<div class="ago">' + picks.map((p) => '<button type="button" data-ago="' + p[1] + '">' + p[0] + '</button>').join('') + '</div>';
 }
 function readTime() {
-  const v = $('#fTime').value, ts = v ? new Date(v + ':00+04:00').getTime() : NaN;
+  const el = $('#fTime'), v = el && el.value, ts = v ? new Date(v + ':00+04:00').getTime() : NaN;
   return isNaN(ts) ? null : ts;
 }
+function readNote() { const n = $('#fNote'); return n ? n.value.trim() : ''; }
+function noteBlock() {
+  return '<div id="noteWrap">' + (ui.note
+    ? '<label>Note</label><input type="text" id="fNote" maxlength="200" value="' + esc(ui.note) + '">'
+    : '<button type="button" class="lnk" id="noteLnk">+ Add a note</button>') + '</div>';
+}
+function wireNote() {
+  const l = $('#noteLnk');
+  if (l) l.onclick = () => { $('#noteWrap').innerHTML = '<label>Note</label><input type="text" id="fNote" maxlength="200">'; $('#fNote').focus(); };
+}
 
-function startSheet(type, entry, presetTs) {
-  ui = entry
-    ? { type: entry.type, id: entry.id, ts: entry.ts, amount: mlOf(entry), diaper: entry.diaper || '', note: entry.note || '', after: entry.after || '', link: entry.link || '', extra: entry.extra || 0, edit: true }
-    : { type: type, id: null, ts: presetTs || Date.now(), amount: 0, diaper: '', note: '', after: '', link: '', edit: false };
-  if (ui.type === 'feed') feedSheet(); else diaperSheet();
+function startSheet(type, entry, presetTs, from) {
+  let lastKind = 'b';
+  try { if (localStorage.getItem(LS.kind) === 'f') lastKind = 'f'; } catch (e) {}
+  if (entry) {
+    const b = bmOf(entry), f = fmOf(entry), tot = mlOf(entry);
+    ui = { type: entry.type, id: entry.id, ts: entry.ts, b: b, f: f, u: Math.max(0, tot - b - f), sel: f > b ? 'f' : (b ? 'b' : lastKind),
+      diaper: entry.diaper || '', note: entry.note || '', after: entry.after || '', afterOrig: entry.after || '', link: entry.link || '', extra: entry.extra || 0, edit: true, from: 0 };
+  } else {
+    ui = { type: 'log', dsel: '', id: null, ts: presetTs || Date.now(), b: 0, f: 0, u: 0, sel: lastKind,
+      diaper: '', note: '', after: '', afterOrig: '', link: '', extra: 0, edit: false, from: from || 0 };
+  }
+  if (ui.type === 'log') logSheet(); else if (ui.type === 'feed') feedSheet(); else diaperSheet();
   openSheet();
 }
 
 function wireCommon() {
   document.querySelectorAll('[data-ago]').forEach((b) => {
-    b.onclick = () => { $('#fTime').value = toInput(Date.now() - Number(b.dataset.ago) * 60000); };
+    b.onclick = () => { $('#fTime').value = toInput(Date.now() - Number(b.dataset.ago) * 60000); if (ui && ui.refresh) ui.refresh(); };
   });
+  const t = $('#fTime');
+  if (t) t.addEventListener('change', () => { if (ui && ui.refresh) ui.refresh(); });
   const del = $('#fDel');
   if (del) {
     let armed = false;
@@ -925,33 +1039,173 @@ function wireCommon() {
   }
 }
 
-function feedSheet() {
+/* ---- milk: B or F switch, big number, tap tiles. No typing. ---- */
+const ML_MAX = 500;
+const mlTotal = () => ui.b + ui.f + ui.u;
+function milkHTML() {
+  const add = ui.type === 'more';
+  const n = add ? ui.b + ui.f : mlTotal();
+  const tags = (ui.b ? '<span class="tgb">B ' + ui.b + '</span>' : '') + (ui.f ? '<span class="tgf">F ' + ui.f + '</span>' : '') +
+    (!add && ui.u ? '<span class="tgu">? ' + ui.u + '</span>' : '');
+  const sub = add ? '<span>' + (n ? ui.base + ' + ' + n + ' = ' + (ui.base + n) + ' ml total' : 'Now ' + ui.base + ' ml') + '</span>' : '';
+  return '<div class="bf">' +
+      '<button type="button" class="bfb b' + (ui.sel === 'b' ? ' on' : '') + '" data-sel="b"><i>B</i>Breast milk</button>' +
+      '<button type="button" class="bfb f' + (ui.sel === 'f' ? ' on' : '') + '" data-sel="f"><i>F</i>Formula</button></div>' +
+    '<div class="read"><b>' + (add ? '+' : '') + n + '<small>ml</small></b><div class="rs">' +
+      (tags ? '<div class="tl">' + tags + '</div>' : '') + sub +
+      (n ? '<button type="button" data-clear="1">Clear</button>' : (add ? '' : '<span>Tap to add up</span>')) + '</div></div>' +
+    '<div class="tiles"><button type="button" class="tile m" data-t="-10">&minus;10</button>' +
+      [10, 20, 30, 40, 60].map((v) => '<button type="button" class="tile" data-t="' + v + '">+' + v + '</button>').join('') + '</div>';
+}
+function wireMilk() {
+  const box = $('#milkBox');
+  const paint = () => { box.innerHTML = milkHTML(); if (ui.refresh) ui.refresh(); };
+  box.onclick = (ev) => {
+    const sel = ev.target.closest('[data-sel]');
+    if (sel) { ui.sel = sel.dataset.sel; return paint(); }
+    if (ev.target.closest('[data-clear]')) { ui.b = ui.f = ui.u = 0; return paint(); }
+    const t = ev.target.closest('[data-t]');
+    if (!t) return;
+    const d = Number(t.dataset.t);
+    if (d > 0) {
+      const have = ui.type === 'more' ? ui.base + ui.b + ui.f : mlTotal();
+      if (have + d > ML_MAX) return toast('That is more than ' + ML_MAX + ' ml');
+      ui[ui.sel] += d;
+    } else {
+      let left = -d;
+      const x = Math.min(ui[ui.sel], left); ui[ui.sel] -= x; left -= x;
+      if (left && ui.u) ui.u -= Math.min(ui.u, left);
+    }
+    tick(); paint();
+  };
+  paint();
+}
+// When the next feed would be if this feed is saved as it is now
+function previewDue(ts) {
+  const id = ui.id || '_new';
+  const others = applyOps(server, queue).filter((e) => e.type === 'feed' && e.id !== id);
+  if (others.some((e) => e.ts > ts)) return '';
+  const list = others.concat([{ id: id, ts: ts, type: 'feed', amount_ml: mlTotal(), breast_ml: ui.b, formula_ml: ui.f }]).sort((a, b) => a.ts - b.ts);
+  const start = lastFeedingStart(list), g = projectedGap(list, start);
+  return 'Next feed will be <b>' + fmtTime(start + g) + '</b> (' + dur(g) + ' after ' + fmtTime(start) + ')';
+}
+
+/* ---- one Add log screen: milk and/or diaper, any order ---- */
+function logSheet() {
+  const opts = [['urine', '&#x1F4A7;', 'Urine'], ['poop', '&#x1F4A9;', 'Poop'], ['both', '&#x1F4A7;&#x1F4A9;', 'Both'], ['none', '&#x1F6AB;', 'None']];
   $('#sheet').innerHTML =
-    '<div class="grab"></div><h2>' + (ui.edit ? 'Edit feed' : 'Log feed') + '</h2>' +
-    timeBlock() +
-    '<label>Milk</label><div class="amt"><input id="fAmt" type="number" inputmode="numeric" min="0" max="500" placeholder="0" value="' + (ui.amount || '') + '"><span>ml</span></div>' +
-    '<div class="chips">' + [10, 20, 30, 40, 60].map((n) => '<button class="chip" data-add="' + n + '">+' + n + '</button>').join('') +
-    '<button class="chip clear" id="fClear">Clear</button></div>' +
-    '<p class="hint">Tap the buttons to add up, for example 20 then 30 makes 50 ml.</p>' +
-    '<label>Note (optional)</label><input type="text" id="fNote" maxlength="200" value="' + esc(ui.note) + '">' +
-    (ui.edit ? '<label>Diaper after this feed</label><button class="ghost pick" id="fAfter" type="button">' + afterText(ui.after) + '</button>' : '') +
-    '<button class="primary" id="fSave">' + (ui.edit ? 'Save changes' : 'Log feed') + '</button>' +
-    (ui.edit ? '<button class="danger" id="fDel">Delete this log</button>' : '');
-  wireCommon();
-  const amt = $('#fAmt');
-  document.querySelectorAll('[data-add]').forEach((b) => {
-    b.onclick = () => { amt.value = (Number(amt.value) || 0) + Number(b.dataset.add); };
+    '<div class="grab"></div><h2>Add log</h2>' +
+    (ui.from ? '<div class="rem">From reminder: feed due ' + fmtTime(ui.from) + '</div>' : '') +
+    timeBlock('When') +
+    '<label>&#x1F37C; Milk <em>optional</em></label><div id="milkBox"></div><div class="nx2" id="nxPrev"></div>' +
+    '<label>&#x1F4A7; Diaper <em>optional</em></label><div class="at4 sm">' + opts.map((o) =>
+      '<button type="button" class="atile ' + o[0] + '" data-ld="' + o[0] + '"><i>' + o[1] + '</i><b>' + o[2] + '</b></button>').join('') + '</div>' +
+    noteBlock() +
+    '<button class="primary" id="fSave" type="button">Save</button>';
+  wireCommon(); wireNote();
+  const hasD = () => ui.dsel === 'urine' || ui.dsel === 'poop' || ui.dsel === 'both';
+  ui.refresh = () => {
+    const ts = readTime(), sv = $('#fSave');
+    if (!sv) return;
+    $('#nxPrev').innerHTML = ts == null || !(mlTotal() > 0) ? '' : previewDue(ts);
+    sv.classList.toggle('off', !(mlTotal() > 0 || hasD()));
+  };
+  wireMilk();
+  document.querySelectorAll('[data-ld]').forEach((b) => {
+    b.onclick = () => {
+      ui.dsel = ui.dsel === b.dataset.ld ? '' : b.dataset.ld;
+      document.querySelectorAll('[data-ld]').forEach((x) => x.classList.toggle('sel', x.dataset.ld === ui.dsel));
+      ui.refresh();
+    };
   });
-  $('#fClear').onclick = () => { amt.value = ''; amt.focus(); };
-  if (ui.edit) $('#fAfter').onclick = () => { const id = ui.id; closeSheet(); afterSheet(id); };
   $('#fSave').onclick = () => {
-    const ts = readTime(), val = Number(amt.value);
+    const ts = readTime(), tot = mlTotal(), d = ui.dsel;
     if (ts == null) return toast('Check the time');
-    if (!(val > 0)) return toast('Enter the milk amount in ml');
-    const entry = { id: ui.id || uid(), ts: ts, type: 'feed', amount_ml: val, extra: Math.min(ui.extra || 0, val) || '', diaper: '', after: ui.after || '', link: '', note: $('#fNote').value.trim() };
-    const isNew = !ui.edit;
-    saveEntry(entry); closeSheet();
-    if (isNew) afterSheet(entry.id); else toast('Changes saved');
+    if (!(tot > 0 || hasD())) return toast('Tap a milk amount or a diaper type');
+    const note = readNote();
+    let ops = [], feedId = '', diaId = '';
+    if (tot > 0) {
+      const entry = { id: uid(), ts: ts, type: 'feed', amount_ml: tot, breast_ml: ui.b || '', formula_ml: ui.f || '', extra: '',
+        diaper: '', after: d, link: '', note: note };
+      feedId = entry.id; ops.push({ op: 'save', entry: entry });
+      if (hasD()) { const lo = linkedOps(entry, d, null); ops = ops.concat(lo); diaId = lo[0].entry.id; }
+      try { localStorage.setItem(LS.kind, ui.sel); } catch (e) {}
+    } else {
+      diaId = uid();
+      ops.push({ op: 'save', entry: { id: diaId, ts: ts, type: 'diaper', amount_ml: '', diaper: d, after: '', link: '', note: note } });
+    }
+    closeSheet(); commitOps(ops); $('#timeline').scrollTop = 0;
+    okCard(feedId, diaId, 'Successfully logged');
+  };
+}
+// The confirmation: stays until he taps Done, shows exactly what was saved
+function okCard(feedId, diaId, title) {
+  const f = feedId ? findEntry(feedId) : null, d = diaId ? findEntry(diaId) : null;
+  if (!f && !d) return;
+  const t = (f || d).ts;
+  let lines = '';
+  if (f) {
+    const b = bmOf(f), fo = fmOf(f), tot = mlOf(f);
+    const det = (b ? 'Breast ' + b : '') + (b && fo ? ' · ' : '') + (fo ? 'Formula ' + fo : '');
+    lines += '<div class="okl">&#x1F37C; Milk · ' + tot + ' ml</div>' + (det ? '<div class="oks">' + det + '</div>' : '');
+  }
+  if (d) lines += '<div class="okl">' + DIAPER_ICON[d.diaper] + ' ' + (DIAPER_NAME[d.diaper] || 'Diaper') + '</div>';
+  else if (f && f.after === 'none') lines += '<div class="okl">&#x2705; No diaper change</div>';
+  let nxt = '';
+  if (f) {
+    const all = applyOps(server, queue).filter((e) => e.type === 'feed').sort((a, b) => a.ts - b.ts);
+    if (!all.some((e) => e.ts > f.ts)) { const st = lastFeedingStart(all); nxt = ' · next feed ' + fmtTime(st + projectedGap(all, st)); }
+  }
+  const w = $('#okw');
+  w.innerHTML = '<div class="okc"><div class="okk">&#x2713;</div><h3>' + title + '</h3>' + lines +
+    '<div class="oks t">' + fmtTime(t) + nxt + '</div>' +
+    (f ? '<button type="button" class="okm" id="okMore">+ Add more milk</button>' : '') +
+    '<div class="okb"><button type="button" id="okEdit">Edit</button><button type="button" class="pr" id="okDone">Done</button></div></div>';
+  w.classList.add('on');
+  const shut = () => w.classList.remove('on');
+  $('#okDone').onclick = shut;
+  if (f) $('#okMore').onclick = () => { shut(); moreSheet(f.id); };
+  $('#okEdit').onclick = () => { shut(); const e = f || d; startSheet(e.type, findEntry(e.id)); };
+}
+
+function feedSheet() {
+  const edit = ui.edit;
+  const opts = [['poop', '&#x1F4A9;', 'Poop'], ['urine', '&#x1F4A7;', 'Urine'], ['both', '&#x1F4A7;&#x1F4A9;', 'Both'], ['none', '&#x1F6AB;', 'None']];
+  $('#sheet').innerHTML =
+    '<div class="grab"></div><h2>' + (edit ? 'Edit feed' : 'Log feed') + '</h2>' +
+    (ui.from ? '<div class="rem">From reminder: feed due ' + fmtTime(ui.from) + '</div>' : '') +
+    timeBlock(edit ? 'When' : 'When did he feed') +
+    '<label>Milk</label><div id="milkBox"></div><div class="nx2" id="nxPrev"></div>' +
+    (edit ? '<label>Diaper after this feed</label><div class="at4 sm">' + opts.map((o) =>
+      '<button type="button" class="atile ' + o[0] + (ui.after === o[0] ? ' sel' : '') + '" data-ea="' + o[0] + '"><i>' + o[1] + '</i><b>' + o[2] + '</b></button>').join('') + '</div>' : '') +
+    noteBlock() +
+    '<button class="primary" id="fSave" type="button"></button>' +
+    (edit ? '<button class="danger" id="fDel" type="button">Delete this log</button>' : '');
+  wireCommon(); wireNote();
+  ui.refresh = () => {
+    const ts = readTime(), sv = $('#fSave');
+    if (!sv) return;
+    $('#nxPrev').innerHTML = ts == null ? '' : previewDue(ts);
+    sv.textContent = edit ? 'Save changes' : 'Log feed';
+    sv.classList.toggle('off', !(mlTotal() > 0));
+  };
+  wireMilk();
+  document.querySelectorAll('[data-ea]').forEach((b) => {
+    b.onclick = () => { ui.after = b.dataset.ea; document.querySelectorAll('[data-ea]').forEach((x) => x.classList.toggle('sel', x === b)); };
+  });
+  $('#fSave').onclick = () => {
+    const ts = readTime(), tot = mlTotal();
+    if (ts == null) return toast('Check the time');
+    if (!(tot > 0)) return toast('Tap the milk amount first');
+    const entry = { id: ui.id || uid(), ts: ts, type: 'feed', amount_ml: tot, breast_ml: ui.b || '', formula_ml: ui.f || '',
+      extra: Math.min(ui.extra || 0, tot) || '', diaper: '', after: ui.after || '', link: '', note: readNote() };
+    try { localStorage.setItem(LS.kind, ui.sel); } catch (e) {}
+    if (!edit) { saveEntry(entry); closeSheet(); afterSheet(entry.id); return; }
+    const ops = [{ op: 'save', entry: entry }];
+    if (ui.after && ui.after !== ui.afterOrig) ops.push.apply(ops, linkedOps(entry, ui.after, null));
+    commitOps(ops); closeSheet();
+    const lk = applyOps(server, queue).find((e) => e.type === 'diaper' && e.link === entry.id);
+    okCard(entry.id, lk ? lk.id : '', 'Changes saved');
   };
 }
 
@@ -964,16 +1218,16 @@ function diaperSheet() {
     (ui.edit ? '' : '<p class="hint">Set the time if needed, then tap what was in the diaper. It saves right away.</p>') +
     timeBlock() +
     '<label>What was it</label><div class="types">' + types + '</div>' +
-    '<label>Note (optional)</label><input type="text" id="fNote" maxlength="200" value="' + esc(ui.note) + '">' +
-    (ui.edit ? '<button class="primary dia" id="fSave">Save changes</button><button class="danger" id="fDel">Delete this log</button>' : '');
-  wireCommon();
+    noteBlock() +
+    (ui.edit ? '<button class="primary dia" id="fSave" type="button">Save changes</button><button class="danger" id="fDel" type="button">Delete this log</button>' : '');
+  wireCommon(); wireNote();
   const commit = (kind) => {
     const ts = readTime();
     if (ts == null) return toast('Check the time');
-    const entry = { id: ui.id || uid(), ts: ts, type: 'diaper', amount_ml: '', diaper: kind, after: '', link: ui.link || '', note: $('#fNote').value.trim() };
+    const entry = { id: ui.id || uid(), ts: ts, type: 'diaper', amount_ml: '', diaper: kind, after: '', link: ui.link || '', note: readNote() };
     const isNew = !ui.edit;
     saveEntry(entry); closeSheet();
-    toast(isNew ? DIAPER_NAME[kind] + ' logged' : 'Changes saved', isNew ? 'Undo' : '', () => deleteEntry(entry.id));
+    okCard('', entry.id, isNew ? 'Successfully logged' : 'Changes saved');
   };
   document.querySelectorAll('[data-d]').forEach((b) => {
     b.onclick = () => {
@@ -988,24 +1242,20 @@ function diaperSheet() {
   };
 }
 
-function afterText(v) {
-  return v === 'none' ? 'No diaper change' : v ? DIAPER_NAME[v] : 'Not answered yet (tap to answer)';
-}
-
 // Asked after every feed. Can be skipped and answered later from the log.
 function afterSheet(feedId) {
   const feed = findEntry(feedId);
   if (!feed) return;
   const linked = applyOps(server, queue).find((e) => e.type === 'diaper' && e.link === feedId);
   ui = { type: 'after', feedId: feedId, ts: linked ? linked.ts : Date.now() };
-  const opts = [['poop', '&#x1F4A9;', 'Poop'], ['urine', '&#x1F4A7;', 'Urine'], ['both', '&#x1F4A9;&#x1F4A7;', 'Both'], ['none', '&#x2705;', 'None']];
+  const opts = [['poop', '&#x1F4A9;', 'Poop'], ['urine', '&#x1F4A7;', 'Urine'], ['both', '&#x1F4A7;&#x1F4A9;', 'Both'], ['none', '&#x1F6AB;', 'None']];
   $('#sheet').innerHTML =
     '<div class="grab"></div><h2>' + (feed.after ? 'Diaper after this feed' : 'Feed saved') + '</h2>' +
     '<p class="hint">' + mlOf(feed) + ' ml at ' + fmtTime(feed.ts) + '. Diaper change after? Tap one.</p>' +
     '<div class="at4">' + opts.map((o) =>
       '<button type="button" class="atile' + (feed.after === o[0] ? ' sel' : '') + ' ' + o[0] + '" data-a="' + o[0] + '"><i>' + o[1] + '</i><b>' + o[2] + '</b></button>').join('') + '</div>' +
     '<details class="tdet"><summary>Different time?</summary>' + timeBlock('Diaper time') + '</details>' +
-    '<button class="ghost wide" id="fMore" type="button" style="margin-top:12px">He wants more milk? Add ml</button>' +
+    '<button class="ghost wide" id="fMore" type="button" style="margin-top:12px">He wants more milk? Add more</button>' +
     '<button class="ghost wide" id="fLater" type="button" style="margin-top:6px">' + (feed.after ? 'Cancel' : 'Ask me later') + '</button>';
   wireCommon();
   document.querySelectorAll('[data-a]').forEach((b) => {
@@ -1023,46 +1273,164 @@ function afterSheet(feedId) {
 function moreSheet(feedId) {
   const feed = findEntry(feedId);
   if (!feed) return;
-  ui = { type: 'more', feedId: feedId };
+  let lastKind = 'b';
+  try { if (localStorage.getItem(LS.kind) === 'f') lastKind = 'f'; } catch (e) {}
+  ui = { type: 'more', feedId: feedId, base: mlOf(feed), b: 0, f: 0, u: 0, sel: lastKind };
   $('#sheet').innerHTML =
     '<div class="grab"></div><h2>Add more milk</h2>' +
-    '<p class="hint">Now ' + mlOf(feed) + ' ml at ' + fmtTime(feed.ts) + '. The extra is added to this feed.</p>' +
-    '<label>Extra milk</label><div class="amt"><input id="fAmt" type="number" inputmode="numeric" min="0" max="500" placeholder="0"><span>ml</span></div>' +
-    '<div class="chips">' + [10, 20, 30, 40, 60].map((n) => '<button class="chip" data-add="' + n + '">+' + n + '</button>').join('') +
-    '<button class="chip clear" id="fClear">Clear</button></div>' +
-    '<button class="primary" id="fSave">Add to this feed</button>' +
+    '<p class="hint">Now ' + mlOf(feed) + ' ml at ' + fmtTime(feed.ts) + '</p>' +
+    '<div id="milkBox" style="margin-top:12px"></div>' +
+    '<button class="primary" id="fSave" type="button"></button>' +
     '<button class="ghost wide" id="fCancel" type="button">Cancel</button>';
-  const amt = $('#fAmt');
-  document.querySelectorAll('[data-add]').forEach((b) => { b.onclick = () => { amt.value = (Number(amt.value) || 0) + Number(b.dataset.add); }; });
-  $('#fClear').onclick = () => { amt.value = ''; amt.focus(); };
+  ui.refresh = () => {
+    const n = ui.b + ui.f, sv = $('#fSave');
+    if (!sv) return;
+    sv.textContent = n ? 'Add ' + n + ' ml to this feed' : 'Tap an amount';
+    sv.classList.toggle('off', !n);
+  };
+  wireMilk();
   $('#fCancel').onclick = closeSheet;
   $('#fSave').onclick = () => {
-    const extra = Number(amt.value);
-    if (!(extra > 0)) return toast('Enter the extra ml');
+    const n = ui.b + ui.f;
+    if (!n) return toast('Tap an amount to add');
     const cur = findEntry(feedId);
     if (!cur) return closeSheet();
-    const total = mlOf(cur) + extra;
-    saveEntry(Object.assign({}, cur, { amount_ml: total, extra: (Number(cur.extra) || 0) + extra }));
-    closeSheet(); toast('Added ' + extra + ' ml. Total ' + total + ' ml');
+    const total = mlOf(cur) + n;
+    saveEntry(Object.assign({}, cur, { amount_ml: total, breast_ml: (bmOf(cur) + ui.b) || '', formula_ml: (fmOf(cur) + ui.f) || '', extra: (Number(cur.extra) || 0) + n }));
+    try { localStorage.setItem(LS.kind, ui.sel); } catch (e) {}
+    closeSheet();
+    const lk2 = applyOps(server, queue).find((e) => e.type === 'diaper' && e.link === feedId);
+    okCard(feedId, lk2 ? lk2.id : '', 'Milk added');
   };
   openSheet();
+}
+// The diaper log that goes with a feed's "after" answer
+function linkedOps(feed, kind, ts) {
+  const linked = applyOps(server, queue).find((e) => e.type === 'diaper' && e.link === feed.id);
+  if (kind === 'none') return linked ? [{ op: 'delete', id: linked.id }] : [];
+  const when = ts != null ? ts : (linked ? linked.ts : feed.ts + 60000);
+  return [{ op: 'save', entry: linked
+    ? Object.assign({}, linked, { diaper: kind, ts: when })
+    : { id: uid(), ts: when, type: 'diaper', amount_ml: '', diaper: kind, after: '', link: feed.id, note: '' } }];
 }
 function answerAfter(feedId, kind, ts) {
   const feed = findEntry(feedId);
   if (!feed) return closeSheet();
-  const linked = applyOps(server, queue).find((e) => e.type === 'diaper' && e.link === feedId);
-  const ops = [{ op: 'save', entry: Object.assign({}, feed, { after: kind }) }];
-  let msg;
-  if (kind === 'none') {
-    if (linked) ops.push({ op: 'delete', id: linked.id });
-    msg = 'Saved: no diaper change';
-  } else {
-    ops.push({ op: 'save', entry: linked
-      ? Object.assign({}, linked, { diaper: kind, ts: ts })
-      : { id: uid(), ts: ts, type: 'diaper', amount_ml: '', diaper: kind, after: '', link: feedId, note: '' } });
-    msg = DIAPER_NAME[kind] + ' logged';
-  }
-  commitOps(ops); closeSheet(); toast(msg);
+  const ops = [{ op: 'save', entry: Object.assign({}, feed, { after: kind }) }].concat(linkedOps(feed, kind, ts));
+  commitOps(ops); closeSheet();
+  toast(kind === 'none' ? 'Saved: no diaper change' : DIAPER_NAME[kind] + ' logged');
+}
+
+/* ---- feed timing settings ---- */
+const SET_LIM = { gapB: [60, 360, 15], gapM: [60, 360, 15], gapF: [60, 360, 15], lead: [5, 60, 5] };
+function setFmt(k, v) { return k === 'lead' ? v + '<small>min</small>' : Math.floor(v / 60) + 'h ' + pad(v % 60) + '<small>min</small>'; }
+function settingsSheet() {
+  const c = cfg();
+  ui = { type: 'settings', v: { gapB: c.gapB, gapM: c.gapM, gapF: c.gapF, lead: c.lead } };
+  const row = (k, cls, ic, name) => '<div class="rw2"><div class="nm"><i class="' + cls + '">' + ic + '</i>' + name + '</div>' +
+    '<div class="stp"><button type="button" data-step="' + k + '" data-dir="-1">&minus;</button><div class="v2" id="sv_' + k + '"></div>' +
+    '<button type="button" data-step="' + k + '" data-dir="1">+</button></div></div>';
+  $('#sheet').innerHTML =
+    '<div class="grab"></div><h2>Feed timing</h2><p class="hint">The gap is counted from the start of the last feed</p>' +
+    row('gapB', 'b', 'B', 'After breast milk') + row('gapM', 'm', 'BF', 'After mixed (both)') + row('gapF', 'f', 'F', 'After formula') +
+    row('lead', 'r', '&#x1F514;', 'Remind me before the feed') +
+    '<p class="hint" style="margin-top:12px;text-align:center">Each tap changes it by 15 minutes (the reminder by 5). Older logs without B or F use the mixed value.</p>' +
+    '<button class="primary" id="fSave" type="button">Save</button>';
+  const paint = () => Object.keys(ui.v).forEach((k) => { $('#sv_' + k).innerHTML = setFmt(k, ui.v[k]); });
+  ui.paint = paint; paint();
+  $('#fSave').onclick = () => {
+    queue.push({ op: 'settings', settings: ui.v }); persist(); closeSheet(); render(); sync(); toast('Timing saved');
+  };
+  openSheet();
+}
+
+/* ---- bell: the reminders list, and phone reminders ---- */
+// One reminder per feeding, "lead" minutes before it was due. Worked out from the log, so every phone shows the same list.
+// A reminder only counts if no feed was logged before its time.
+function reminderItems(all) {
+  const c = cfg(), now = Date.now(), ses = [];
+  all.filter((e) => e.type === 'feed').forEach((f) => {
+    const last = ses[ses.length - 1];
+    if (last && f.ts - last.lastTs < SESSION_MS) { last.lastTs = f.ts; last.feeds.push(f); }
+    else ses.push({ start: f.ts, lastTs: f.ts, feeds: [f] });
+  });
+  const out = [];
+  ses.forEach((s, i) => {
+    const due = s.start + gapMs(kindOf(s.feeds).kind), at = due - c.lead * 60000;
+    const next = i + 1 < ses.length ? ses[i + 1].start : Infinity;
+    if (at <= now && next > at && at >= now - 4 * DAY) out.push({ at: at, due: due, open: next === Infinity });
+  });
+  return out.reverse();
+}
+function renderBadge(c) {
+  const n = reminderItems(c.all).filter((x) => x.at > readTs).length, b = $('#badge');
+  b.hidden = !n; b.textContent = n > 9 ? '9+' : String(n);
+}
+function markRead() {
+  readTs = Date.now();
+  try { localStorage.setItem(LS.read, String(readTs)); } catch (e) {}
+  renderBadge(compute());
+}
+const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const IS_STANDALONE = () => !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
+function pushState() {
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return IS_IOS && !IS_STANDALONE() ? 'ios' : 'none';
+  if (Notification.permission === 'denied') return 'denied';
+  if (Notification.permission === 'granted' && localStorage.getItem(LS.push) === '1') return 'on';
+  return 'off';
+}
+function pushBox() {
+  const st = pushState();
+  if (st === 'ios') return '<div class="pushbox"><b>Phone reminders</b><br>On iPhone, first add this app to the Home Screen (tap Share, then Add to Home Screen) and open it from there. Then come back here to turn them on.</div>';
+  if (st === 'none') return '<div class="pushbox"><b>Phone reminders</b><br>This browser cannot show phone reminders. The list above still works.</div>';
+  if (st === 'denied') return '<div class="pushbox"><b>Phone reminders are blocked</b><br>Allow notifications for Zion in the phone settings, then come back here.</div>';
+  if (st === 'on') return '<div class="pushbox"><b>Phone reminders are on</b> for this phone.<div class="prow"><button type="button" data-push="test">Send a test</button><button type="button" data-push="off">Turn off</button></div></div>';
+  return '<div class="pushbox"><b>Phone reminders</b><br>Get the reminder in your notification center, even when the app is closed.<button type="button" class="pbtn" data-push="on">Turn on phone reminders</button></div>';
+}
+function bellSheet() {
+  const items = reminderItems(compute().all), prev = readTs, lead = cfg().lead;
+  ui = { type: 'bell' };
+  markRead();
+  let html = '<div class="grab"></div><div class="th"><h2>Reminders</h2><button type="button" id="markAll">Mark all read</button></div>' +
+    '<p class="hint">One reminder per feed, ' + lead + ' min before it is due</p>';
+  if (!items.length) html += '<div class="empty" style="padding:26px 6px">No reminders yet. One shows up ' + lead + ' min before each feed is due.</div>';
+  let day = null;
+  items.slice(0, 20).forEach((it) => {
+    const d = dayLabel(it.at);
+    if (d !== day) { day = d; html += '<div class="nday">' + esc(d) + '</div>'; }
+    html += '<button type="button" class="nit' + (it.at > prev ? ' new' : '') + '"' + (it.open ? ' data-log="' + it.due + '"' : '') + '>' +
+      '<div class="ic9">&#x1F37C;</div><div class="tx"><h3>Get the milk ready</h3><p>' +
+      (it.open ? (it.due > Date.now() ? 'Next feed due ' : 'Feed was due ') + fmtTime(it.due) + '. Tap to log it' : 'Feed was due ' + fmtTime(it.due)) +
+      '</p></div><div class="tm">' + fmtTime(it.at) + '</div></button>';
+  });
+  $('#sheet').innerHTML = html + pushBox();
+  openSheet();
+}
+function b64ToU8(b64) {
+  const pad4 = '='.repeat((4 - b64.length % 4) % 4), raw = atob((b64 + pad4).replace(/-/g, '+').replace(/_/g, '/'));
+  return Uint8Array.from(raw, (ch) => ch.charCodeAt(0));
+}
+async function enablePush() {
+  try {
+    if (!VAPID_PUBLIC || VAPID_PUBLIC.indexOf('PLACEHOLDER') >= 0) throw new Error('push key missing');
+    const reg = await navigator.serviceWorker.ready;
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') { toast(perm === 'denied' ? 'Notifications are blocked for this app' : 'Notifications were not allowed'); return bellSheet(); }
+    const sub = (await reg.pushManager.getSubscription()) ||
+      (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToU8(VAPID_PUBLIC) }));
+    queue.push({ op: 'sub', sub: sub.toJSON(), device: IS_IOS ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' : 'Browser' });
+    localStorage.setItem(LS.push, '1'); persist(); sync();
+    toast('Phone reminders are on. Tap Send a test to check.');
+  } catch (e) { toast('Could not turn on reminders: ' + String(e && e.message || e).slice(0, 80)); }
+  bellSheet();
+}
+async function disablePush() {
+  try {
+    const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
+    if (sub) { queue.push({ op: 'unsub', endpoint: sub.endpoint }); await sub.unsubscribe(); }
+  } catch (e) {}
+  localStorage.removeItem(LS.push); persist(); sync();
+  toast('Phone reminders are off'); bellSheet();
 }
 
 function openUrlSheet() {
@@ -1125,8 +1493,7 @@ function openPass(wrong) {
 }
 
 /* ---------- events ---------- */
-$('#addFeed').onclick = () => startSheet('feed');
-$('#addDia').onclick = () => startSheet('diaper');
+$('#addFeed').onclick = () => startSheet('log');
 $('#pill').onclick = () => {
   if (NEEDS_SETUP) return openUrlSheet();
   if (!pass) return openPass(false);
@@ -1148,50 +1515,78 @@ $('#timeline').addEventListener('click', (e) => {
   const entry = findEntry(row.dataset.id);
   if (entry) startSheet(entry.type, entry);
 });
-$('#banners').addEventListener('click', (e) => {
-  const b = e.target.closest('button');
-  if (!b) return;
-  if (b.dataset.act === 'addfeed') startSheet('feed');
-  else if (b.dataset.act === 'adddia') startSheet('diaper');
-  else if (b.dataset.act === 'snooze') {
-    snooze[b.dataset.k] = Date.now() + (Number(b.dataset.m) || 60) * 60000;
-    try { localStorage.setItem(LS.snooze, JSON.stringify(snooze)); } catch (err) {}
-    render();
+$('#bell').onclick = () => bellSheet();
+$('#sums').addEventListener('click', (e) => { if (e.target.closest('[data-timing]')) settingsSheet(); });
+// buttons inside the bell and timing pop-ups
+$('#sheet').addEventListener('click', (e) => {
+  const log = e.target.closest('[data-log]');
+  if (log) { const due = Number(log.dataset.log); closeSheet(); return startSheet('feed', null, null, due); }
+  if (e.target.closest('#markAll')) { markRead(); document.querySelectorAll('.nit.new').forEach((n) => n.classList.remove('new')); return; }
+  const pb = e.target.closest('[data-push]');
+  if (pb) {
+    const a = pb.dataset.push;
+    if (a === 'on') return enablePush();
+    if (a === 'off') return disablePush();
+    if (a === 'test') { queue.push({ op: 'testpush' }); persist(); sync(); return toast('Test sent. It should arrive within a minute.'); }
+  }
+  const st = e.target.closest('[data-step]');
+  if (st && ui && ui.type === 'settings') {
+    const k = st.dataset.step, lim = SET_LIM[k];
+    ui.v[k] = Math.max(lim[0], Math.min(lim[1], ui.v[k] + lim[2] * Number(st.dataset.dir)));
+    ui.paint();
   }
 });
 $('#notice').addEventListener('click', (e) => { if (e.target.closest('[data-setup]')) openUrlSheet(); });
 window.addEventListener('online', () => sync(true));
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { render(); sync(true); } });
 
-// Update the "x ago" texts right on the minute
+/* ---------- battery: everything below only runs while the app is on screen ---------- */
+// The countdown, the "x ago" texts and the check for changes from the other phone all stop when the screen
+// locks or you switch apps, and start again (with a fresh sync) as soon as you come back.
+let tTimer = null, mTimer = null, pTimer = null, pollN = 0;
 function tickMinute() {
-  if (!document.hidden) render();
-  setTimeout(tickMinute, 60000 - (Date.now() % 60000) + 50);
+  render();
+  mTimer = setTimeout(tickMinute, 60000 - (Date.now() % 60000) + 50);
 }
-setTimeout(tickMinute, 60000 - (Date.now() % 60000) + 50);
-
-// Quiet check for changes from other phones every 5 seconds while the app is open.
-// It is a very small request unless something changed. Every 12th check reads everything as a safety net.
-let pollN = 0;
-setInterval(() => {
-  if (document.hidden || NEEDS_SETUP || !pass) return;
+function poll() {
+  if (NEEDS_SETUP || !pass) return;
   pollN++;
   if (lastError && pollN % 3) return; // slow down while offline
-  sync(pollN % 12 === 0);
-}, 5000);
+  sync(pollN % 6 === 0);              // a tiny request, and a full read once a minute as a safety net
+}
+function startTimers() {
+  stopTimers();
+  tTimer = setInterval(updateTimer, 1000);
+  mTimer = setTimeout(tickMinute, 60000 - (Date.now() % 60000) + 50);
+  pTimer = setInterval(poll, 10000);
+}
+function stopTimers() { clearInterval(tTimer); clearTimeout(mTimer); clearInterval(pTimer); }
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { stopTimers(); return; }
+  startTimers(); render(); sync(true);
+});
+if (!document.hidden) startTimers();
 
-// Instant open and offline use
+// Instant open and offline use, and phone reminders
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   const hadController = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (hadController) toast('A new version is ready', 'Refresh', () => location.reload());
+  });
+  // tapping a phone reminder while the app is already open
+  navigator.serviceWorker.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'remind') startSheet('feed', null, null, T.due || 0);
   });
 }
 
 render();
 sync();
 if (NEEDS_SETUP) setTimeout(openUrlSheet, 400);
+// opened by tapping the phone reminder: go straight to logging the feed
+if (/[?&]remind=1/.test(location.search)) {
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  setTimeout(() => { if (!NEEDS_SETUP) startSheet('feed', null, null, T.due || 0); }, 700);
+}
 </script>
 </body>
 </html>
