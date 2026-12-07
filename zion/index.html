@@ -1258,8 +1258,7 @@ function logSheet() {
     '<label>&#x1F4A7; Diaper <em>optional</em></label><div class="at4 sm">' + opts.map((o) =>
       '<button type="button" class="atile ' + o[0] + '" data-ld="' + o[0] + '"><i>' + o[1] + '</i><b>' + o[2] + '</b></button>').join('') + '</div>' +
     noteBlock() +
-    '<div class="bt2"><button class="primary start" id="fStart" type="button">&#x25B6; Start feeding</button><button class="primary" id="fSave" type="button">Save</button></div>' +
-    '<p class="hint c">Start feeding keeps it open until he finishes</p>';
+    '<button class="primary" id="fSave" type="button">Save</button>';
   wireCommon(); wireNote();
   const hasD = () => ui.dsel === 'urine' || ui.dsel === 'poop' || ui.dsel === 'both';
   ui.refresh = () => {
@@ -1267,7 +1266,6 @@ function logSheet() {
     if (!sv) return;
     $('#nxPrev').innerHTML = ts == null || !(mlTotal() > 0) ? '' : previewDue(ts);
     sv.classList.toggle('off', !(mlTotal() > 0 || hasD()));
-    $('#fStart').classList.toggle('off', !(mlTotal() > 0));
   };
   wireMilk();
   document.querySelectorAll('[data-ld]').forEach((b) => {
@@ -1298,7 +1296,6 @@ function logSheet() {
     okCard(feedId, diaId, starting ? 'Feeding started' : 'Successfully logged');
   };
   $('#fSave').onclick = () => doSave(false);
-  $('#fStart').onclick = () => doSave(true);
 }
 // The confirmation: stays until he taps Done, shows exactly what was saved
 function okCard(feedId, diaId, title, view) {
