@@ -467,6 +467,31 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .oki i.mk{background:var(--feed-soft)}.oki i.dp{background:var(--dia-soft)}.oki i.no{background:var(--fill)}.oki i.nt{background:var(--fill)}
 .oki b{display:block;font-size:16.5px}.oki small{display:block;font-size:13px;opacity:.65;margin-top:1px}
 .okc h3{margin-bottom:6px}
+.tw.fd .fg{stroke:#1fb26b}.tw.fd .tm2{color:#1fb26b}.tw.fd .lb2{color:#1fb26b}
+.finb{margin-top:6px;border:0;border-radius:12px;padding:9px 20px;background:#1fb26b;color:#fff;font-weight:800;font-size:15px}
+.bt2{display:flex;gap:10px;margin-top:14px}.bt2 .primary{margin:0;flex:1}
+.bt2 .primary.start{background:linear-gradient(180deg,#2fc77a,#17a05f)}
+.hint.c{text-align:center;font-size:12px;margin:8px 0 0}
+.feeding{color:#1fb26b}
+.oki i.fd{background:rgba(31,178,107,.18)}
+.okg button.fn{background:#1fb26b;color:#fff}
+.rdn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:2px solid var(--feed);background:var(--feed-soft);color:var(--ink);border-radius:20px;padding:12px;font:inherit}
+.rdn b{font-size:50px;line-height:1;letter-spacing:-1px}.rdn small{font-size:19px;font-weight:700;opacity:.6}
+.pen2{font-style:normal;width:34px;height:34px;border-radius:50%;background:var(--feed);color:#fff;display:grid;place-items:center;font-size:17px;margin-left:4px}
+.rdn.typing{justify-content:flex-start;padding:10px 12px}
+.rdn.typing input{width:130px!important;font-size:40px!important;font-weight:800;background:transparent!important;border:0!important;border-bottom:3px solid var(--feed)!important;border-radius:0!important;padding:0 4px!important;text-align:left;color:var(--ink)}
+.rdok{margin-left:auto;border:0;border-radius:13px;background:var(--feed);color:#fff;font-weight:800;font-size:16px;padding:11px 18px}
+.rhint{display:flex;align-items:center;gap:8px;justify-content:center;min-height:26px;margin-top:8px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+.rhint #rdtags{display:flex;gap:6px}.rhint button{border:0;background:none;color:var(--feed);font-weight:700;font-size:13px}
+.presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.pst{border:0;border-radius:15px;background:var(--fill);color:var(--ink);font-size:21px;font-weight:800;padding:15px 0}
+.pst.on{background:var(--feed);color:#fff}.pst:active{transform:scale(.97)}
+.rng{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:12px 0 0;background:transparent;display:block}
+.rng::-webkit-slider-runnable-track{height:8px;border-radius:9px;background:linear-gradient(90deg,var(--feed) var(--p,0%),var(--fill) var(--p,0%))}
+.rng::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-13px;border-radius:50%;background:#fff;border:0;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.rng::-moz-range-track{height:8px;border-radius:9px;background:var(--fill)}.rng::-moz-range-progress{height:8px;border-radius:9px;background:var(--feed)}
+.rng::-moz-range-thumb{width:34px;height:34px;border-radius:50%;background:#fff;border:0;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.rsc{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:-4px 6px 0}
 </style>
 </head>
 <body>
@@ -772,6 +797,8 @@ const hms = (ms) => {
 // Runs every second. It works from the real clock and the saved feed times only,
 // so reopening or refreshing the app never restarts it.
 function updateTimer() {
+  const fd = $('#fdVal');
+  if (fd) { const f0 = (T.open || {}).ts; if (f0) fd.textContent = hms(Date.now() - f0).replace(/^(\d+):(\d+)$/, (m, a, b) => pad(Number(a)) + ':' + b); return; }
   const val = $('#tmVal'); if (!val || !T.due) return;
   const left = T.due - Date.now();
   const stage = left > cfg().lead * 60000 ? 'n' : (left > 0 ? 'o' : 'r');
@@ -803,7 +830,12 @@ function renderLog(c) {
     : '<div class="it f"><div class="k">Last feed</div><div class="a">None yet</div><div class="s">&nbsp;</div></div>';
   const diaLine = lastDia ? '<div class="it d"><div class="k">Last diaper</div><div class="a">' + ago(lastDia.ts) + '</div><div class="s">' + fmtTime(lastDia.ts) + ' &middot; ' + esc(DIAPER_NAME[lastDia.diaper] || 'Diaper') + '</div></div>'
     : '<div class="it d"><div class="k">Last diaper</div><div class="a">None yet</div><div class="s">&nbsp;</div></div>';
-  const right = dueAt
+  const openF = list.find((e) => e.type === 'feed' && e.open);
+  T.open = openF || null;
+  const right = openF
+    ? '<div class="tw fd" id="fdWrap"><div class="ring"><svg viewBox="0 0 112 112"><circle class="bg" cx="56" cy="56" r="50"/><circle class="fg" cx="56" cy="56" r="50" style="stroke-dashoffset:0"/></svg>' +
+      '<div class="in2"><div class="lb2">Feeding</div><div class="tm2" id="fdVal">--</div></div></div><div class="at"><span>Started <b>' + fmtTime(openF.ts) + '</b></span><button type="button" class="finb" data-finish="' + esc(openF.id) + '">&#x2713; Finish</button></div></div>'
+    : dueAt
     ? '<div class="tw n" id="tmWrap"><div class="ring"><svg viewBox="0 0 112 112"><circle class="bg" cx="56" cy="56" r="50"/><circle class="fg" id="tmRing" cx="56" cy="56" r="50"/></svg>' +
       '<div class="in2"><div class="lb2" id="tmLb">Next feed</div><div class="tm2" id="tmVal">--</div></div></div><div class="at"><span id="tmAt"></span>' + pill + '</div></div>'
     : '<div class="tw n"><div class="ring"><svg viewBox="0 0 112 112"><circle class="bg" cx="56" cy="56" r="50"/></svg><div class="in2"><div class="lb2">Next feed</div><div class="tm2">--</div></div></div>' +
@@ -832,6 +864,8 @@ function renderLog(c) {
       } else if (Date.now() - e.ts < DAY) { poop = ask(e.id, 'Poop?'); urine = ask(e.id, 'Urine?'); }
       else { poop = box('poop', false, '&#x1F4A9;', '-', fa); urine = box('urine', false, '&#x1F4A7;', '-', fa); }
       left.push(e._top ? 'top-up' : (e._gap ? dur(e._gap) + ' after last' : 'first feed'));
+      if (e.open) left.unshift('<b class="feeding">Feeding now</b>');
+      else if (e.end_ts && e.end_ts > e.ts) left.push('fed ' + Math.max(1, Math.round((e.end_ts - e.ts) / 60000)) + ' min');
       if (lastFeed && e.id === lastFeed.id && dueAt) left.push('<b>Next ' + fmtTime(dueAt) + '</b>');
       if (Date.now() - e.ts < 90 * 60000) right = '<span class="more" data-more="' + esc(e.id) + '">+ more milk</span>';
       if (e._gap > gapLimit) {
@@ -1106,9 +1140,48 @@ function typeRow() {
     '<button type="button" class="bfb f' + (ui.sel === 'f' ? ' on' : '') + '" data-sel="f">Formula</button>' +
     '<button type="button" class="bfb b' + (ui.sel === 'b' ? ' on' : '') + '" data-sel="b">Breast</button></div>';
 }
-function tilesHTML() {
-  return '<div class="tiles"><button type="button" class="tile m" data-t="-10">&minus;10</button>' +
-      [10, 20, 30, 40, 60].map((v) => '<button type="button" class="tile" data-t="' + v + '">+' + v + '</button>').join('') + '</div>' + typeRow();
+// The amount being set right now: the new feed, the extra milk, or one part of an edited feed
+function curVal() {
+  if (ui.type === 'more') return ui.b + ui.f;
+  if (ui.edit && ui.type === 'feed') {
+    const tot = mlTotal(), ex = Math.min(ui.extra || 0, tot);
+    return ui.part === 'added' ? ex : tot - ex;
+  }
+  return mlTotal();
+}
+// Set the amount: the change goes to the selected milk type (reduces it first, then the others)
+function applyVal(v) {
+  v = Math.max(0, Math.min(ML_MAX, Math.round(Number(v) || 0)));
+  const add = ui.type === 'more';
+  const base = add ? ui.base : 0, editF = ui.edit && ui.type === 'feed';
+  let delta = v - curVal();
+  if (!add && !editF) { /* new log or finish: curVal is the total */ }
+  if (delta > 0) {
+    if ((add ? ui.base : 0) + mlTotalAll() + delta > ML_MAX) { toast('That is more than ' + ML_MAX + ' ml'); delta = Math.max(0, ML_MAX - (add ? ui.base : 0) - mlTotalAll()); }
+    ui[ui.sel] += delta;
+  } else if (delta < 0) {
+    let left = -delta;
+    const other = ui.sel === 'b' ? 'f' : 'b';
+    [ui.sel, 'u', other].forEach((k) => { const x = Math.min(ui[k], left); ui[k] -= x; left -= x; });
+    delta = -(-delta - left);
+  }
+  if (editF && ui.part === 'added') ui.extra = Math.max(0, (ui.extra || 0) + delta);
+}
+const mlTotalAll = () => ui.b + ui.f + ui.u;
+function ctrlHTML() {
+  const add = ui.type === 'more', v = curVal();
+  const tags = (ui.b ? '<span class="tgb">B ' + ui.b + '</span>' : '') + (ui.f ? '<span class="tgf">F ' + ui.f + '</span>' : '') +
+    (!add && ui.u ? '<span class="tgu">? ' + ui.u + '</span>' : '');
+  const sub = add ? (v ? ui.base + ' + ' + v + ' = ' + (ui.base + v) + ' ml total' : 'Now ' + ui.base + ' ml') : '';
+  const num = ui.typing
+    ? '<div class="rdn typing"><input type="number" inputmode="numeric" id="rdIn" min="0" max="' + ML_MAX + '" value="' + (v || '') + '" placeholder="0"><small>ml</small><button type="button" class="rdok" data-typed="1">Done</button></div>'
+    : '<button type="button" class="rdn" data-type="1"><b id="rdv">' + (add ? '+' : '') + v + '</b><small>ml</small><i class="pen2">&#x270E;</i></button>';
+  return num +
+    '<div class="rhint"><span id="rdtags">' + tags + '</span><span id="rdsub">' + (ui.typing ? '' : (sub || 'Tap the number to type')) + '</span>' +
+      (v || tags ? '<button type="button" data-clear="1">Clear</button>' : '') + '</div>' +
+    '<div class="presets">' + [30, 60, 90].map((n) => '<button type="button" class="pst' + (v === n ? ' on' : '') + '" data-set="' + n + '">' + n + '</button>').join('') + '</div>' +
+    '<input type="range" class="rng" id="rng" min="0" max="150" step="5" value="' + Math.min(150, v) + '" style="--p:' + Math.min(100, v / 1.5) + '%">' +
+    '<div class="rsc"><span>0</span><span>50</span><span>100</span><span>150</span></div>' + typeRow();
 }
 // Edit feed: the first amount and the milk added later, each with its own pencil
 function editMilkHTML() {
@@ -1121,53 +1194,47 @@ function editMilkHTML() {
     '<div class="bf sm conv"><span>Make it all</span>' +
       '<button type="button" class="bfb f' + (tot && ui.f === tot ? ' on' : '') + '" data-conv="f">Formula</button>' +
       '<button type="button" class="bfb b' + (tot && ui.b === tot ? ' on' : '') + '" data-conv="b">Breast</button></div>' +
-    (ui.part ? '<div class="medit"><div class="mhint">' + (ui.part === 'added' ? 'Changing the added milk' : 'Changing the first amount') + '</div>' + tilesHTML() + '</div>' : '');
+    (ui.part ? '<div class="medit"><div class="mhint">' + (ui.part === 'added' ? 'Changing the added milk' : 'Changing the first amount') + '</div>' + ctrlHTML() + '</div>' : '');
 }
 function milkHTML() {
   if (ui.edit && ui.type === 'feed') return editMilkHTML();
-  const add = ui.type === 'more';
-  const n = add ? ui.b + ui.f : mlTotal();
-  const tags = (ui.b ? '<span class="tgb">B ' + ui.b + '</span>' : '') + (ui.f ? '<span class="tgf">F ' + ui.f + '</span>' : '') +
-    (!add && ui.u ? '<span class="tgu">? ' + ui.u + '</span>' : '');
-  const sub = add ? '<span>' + (n ? ui.base + ' + ' + n + ' = ' + (ui.base + n) + ' ml total' : 'Now ' + ui.base + ' ml') + '</span>' : '';
-  return '<div class="read"><b>' + (add ? '+' : '') + n + '<small>ml</small></b><div class="rs">' +
-      (tags ? '<div class="tl">' + tags + '</div>' : '') + sub +
-      (n ? '<button type="button" data-clear="1">Clear</button>' : (add ? '' : '<span>Tap to add up</span>')) + '</div></div>' +
-    '<div class="tiles"><button type="button" class="tile m" data-t="-10">&minus;10</button>' +
-      [10, 20, 30, 40, 60].map((v) => '<button type="button" class="tile" data-t="' + v + '">+' + v + '</button>').join('') + '</div>' + typeRow();
+  return ctrlHTML();
 }
 function wireMilk() {
   const box = $('#milkBox');
-  const paint = () => { box.innerHTML = milkHTML(); if (ui.refresh) ui.refresh(); };
+  ui.typing = false;
+  const paint = () => {
+    box.innerHTML = milkHTML();
+    if (ui.typing) { const i = $('#rdIn'); if (i) { i.focus(); i.select(); } }
+    if (ui.refresh) ui.refresh();
+  };
+  const commitTyped = () => { const i = $('#rdIn'); if (!i) return; applyVal(i.value); ui.typing = false; paint(); };
   box.onclick = (ev) => {
     const cv = ev.target.closest('[data-conv]');
     if (cv) { const t0 = mlTotal(); ui.b = cv.dataset.conv === 'b' ? t0 : 0; ui.f = cv.dataset.conv === 'f' ? t0 : 0; ui.u = 0; ui.sel = cv.dataset.conv; return paint(); }
     const pt = ev.target.closest('[data-part]');
-    if (pt) { ui.part = ui.part === pt.dataset.part ? '' : pt.dataset.part; return paint(); }
+    if (pt) { ui.part = ui.part === pt.dataset.part ? '' : pt.dataset.part; ui.typing = false; return paint(); }
     const sel = ev.target.closest('[data-sel]');
     if (sel) { ui.sel = sel.dataset.sel; return paint(); }
-    if (ev.target.closest('[data-clear]')) { ui.b = ui.f = ui.u = 0; return paint(); }
-    const t = ev.target.closest('[data-t]');
-    if (!t) return;
-    const d = Number(t.dataset.t);
-    const editF = ui.edit && ui.type === 'feed', snap = [ui.b, ui.f, ui.u], was = mlTotal();
-    if (d > 0) {
-      const have = ui.type === 'more' ? ui.base + ui.b + ui.f : mlTotal();
-      if (have + d > ML_MAX) return toast('That is more than ' + ML_MAX + ' ml');
-      ui[ui.sel] += d;
-    } else {
-      let left = (editF && ui.part === 'added') ? Math.min(-d, ui.extra || 0) : -d;
-      if (!left) return toast('Nothing added yet to take off');
-      const x = Math.min(ui[ui.sel], left); ui[ui.sel] -= x; left -= x;
-      if (left && ui.u) ui.u -= Math.min(ui.u, left);
+    if (ev.target.closest('[data-clear]')) {
+      if (ui.edit && ui.type === 'feed') applyVal(0); else { ui.b = ui.f = ui.u = 0; }
+      return paint();
     }
-    if (editF) {
-      const diff = mlTotal() - was;
-      if (ui.part === 'added') ui.extra = Math.max(0, (ui.extra || 0) + diff);
-      else if (mlTotal() < (ui.extra || 0)) { ui.b = snap[0]; ui.f = snap[1]; ui.u = snap[2]; toast('The first amount cannot go below 0'); }
-    }
-    tick(); paint();
+    if (ev.target.closest('[data-type]')) { ui.typing = true; return paint(); }
+    if (ev.target.closest('[data-typed]')) return commitTyped();
+    const st = ev.target.closest('[data-set]');
+    if (st) { applyVal(Number(st.dataset.set)); tick(); return paint(); }
   };
+  box.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target.id === 'rdIn') { ev.preventDefault(); commitTyped(); } });
+  // dragging the slider: the number follows live, the rest redraws when he lets go
+  box.addEventListener('input', (ev) => {
+    if (ev.target.id !== 'rng') return;
+    applyVal(ev.target.value);
+    ev.target.style.setProperty('--p', Math.min(100, curVal() / 1.5) + '%');
+    const rv = $('#rdv'); if (rv) rv.textContent = (ui.type === 'more' ? '+' : '') + curVal();
+    if (ui.refresh) ui.refresh();
+  });
+  box.addEventListener('change', (ev) => { if (ev.target.id === 'rng') paint(); });
   paint();
 }
 // When the next feed would be if this feed is saved as it is now
@@ -1191,7 +1258,8 @@ function logSheet() {
     '<label>&#x1F4A7; Diaper <em>optional</em></label><div class="at4 sm">' + opts.map((o) =>
       '<button type="button" class="atile ' + o[0] + '" data-ld="' + o[0] + '"><i>' + o[1] + '</i><b>' + o[2] + '</b></button>').join('') + '</div>' +
     noteBlock() +
-    '<button class="primary" id="fSave" type="button">Save</button>';
+    '<div class="bt2"><button class="primary start" id="fStart" type="button">&#x25B6; Start feeding</button><button class="primary" id="fSave" type="button">Save</button></div>' +
+    '<p class="hint c">Start feeding keeps it open until he finishes</p>';
   wireCommon(); wireNote();
   const hasD = () => ui.dsel === 'urine' || ui.dsel === 'poop' || ui.dsel === 'both';
   ui.refresh = () => {
@@ -1199,6 +1267,7 @@ function logSheet() {
     if (!sv) return;
     $('#nxPrev').innerHTML = ts == null || !(mlTotal() > 0) ? '' : previewDue(ts);
     sv.classList.toggle('off', !(mlTotal() > 0 || hasD()));
+    $('#fStart').classList.toggle('off', !(mlTotal() > 0));
   };
   wireMilk();
   document.querySelectorAll('[data-ld]').forEach((b) => {
@@ -1208,15 +1277,16 @@ function logSheet() {
       ui.refresh();
     };
   });
-  $('#fSave').onclick = () => {
+  const doSave = (starting) => {
     const ts = readTime(), tot = mlTotal(), d = ui.dsel;
     if (ts == null) return toast('Check the time');
+    if (starting && !(tot > 0)) return toast('Tap the milk amount first');
     if (!(tot > 0 || hasD())) return toast('Tap a milk amount or a diaper type');
     const note = readNote();
     let ops = [], feedId = '', diaId = '';
     if (tot > 0) {
       const entry = { id: uid(), ts: ts, type: 'feed', amount_ml: tot, breast_ml: ui.b || '', formula_ml: ui.f || '', extra: '',
-        diaper: '', after: d, link: '', note: note };
+        diaper: '', after: d, link: '', note: note, open: starting ? 1 : '', made_ml: starting ? tot : '', end_ts: '' };
       feedId = entry.id; ops.push({ op: 'save', entry: entry });
       if (hasD()) { const lo = linkedOps(entry, d, null); ops = ops.concat(lo); diaId = lo[0].entry.id; }
       try { localStorage.setItem(LS.kind, ui.sel); } catch (e) {}
@@ -1225,8 +1295,10 @@ function logSheet() {
       ops.push({ op: 'save', entry: { id: diaId, ts: ts, type: 'diaper', amount_ml: '', diaper: d, after: '', link: '', note: note } });
     }
     closeSheet(); commitOps(ops); $('#timeline').scrollTop = 0;
-    okCard(feedId, diaId, 'Successfully logged');
+    okCard(feedId, diaId, starting ? 'Feeding started' : 'Successfully logged');
   };
+  $('#fSave').onclick = () => doSave(false);
+  $('#fStart').onclick = () => doSave(true);
 }
 // The confirmation: stays until he taps Done, shows exactly what was saved
 function okCard(feedId, diaId, title, view) {
@@ -1240,6 +1312,8 @@ function okCard(feedId, diaId, title, view) {
     const un = Math.max(0, tot - b - fo);
     const det = [fo ? 'Formula ' + fo : '', b ? 'Breast ' + b : '', (b || fo) && un ? 'Not set ' + un : ''].filter(Boolean).join(' · ');
     lines += item('mk', '&#x1F37C;', 'Milk · ' + tot + ' ml', det);
+    if (f.open) lines += item('fd', '&#x25B6;', 'Feeding now', 'Tap Finish when he is done');
+    else if (f.end_ts && f.end_ts > f.ts) lines += item('no', '&#x23F1;', 'Finished ' + fmtTime(f.end_ts), Math.max(1, Math.round((f.end_ts - f.ts) / 60000)) + ' min feeding');
   }
   const dk = d ? d.diaper : (f && (f.after === 'urine' || f.after === 'poop' || f.after === 'both') ? f.after : '');
   if (dk) lines += item('dp', DIAPER_ICON[dk], 'Diaper · ' + (DIAPER_NAME[dk] || ''), '');
@@ -1259,7 +1333,7 @@ function okCard(feedId, diaId, title, view) {
     ? '<div class="okc"><h3>' + fmtDate(t) + ' &middot; ' + fmtTime(t) + '</h3>' +
       (nxt ? '<div class="okt">' + nxt.replace(' · ', '') + '</div>' : '') + lines +
       '<div class="okg"><button type="button" id="okEdit">&#x270E; Edit</button>' + (f ? '<button type="button" id="okMore">+ Milk</button>' : '') +
-      (noDia ? '<button type="button" id="okDia">+ Diaper</button>' : '') + '<button type="button" class="pr" id="okDone">Close</button></div></div>'
+      (noDia ? '<button type="button" id="okDia">+ Diaper</button>' : '') + (f && f.open ? '<button type="button" class="fn" id="okFin">&#x2713; Finish</button>' : '') + '<button type="button" class="pr" id="okDone">Close</button></div></div>'
     : '<div class="okc"><div class="okk"><svg viewBox="0 0 52 52" width="38" height="38"><path d="M14 27 l8 8 l16 -18" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3>' + title + '</h3>' +
     '<div class="okt">' + fmtTime(t) + nxt + '</div>' + lines +
     (f ? '<button type="button" class="okm" id="okMore">+ Add more milk</button>' : '') +
@@ -1268,9 +1342,41 @@ function okCard(feedId, diaId, title, view) {
   const shut = () => w.classList.remove('on');
   $('#okDone').onclick = shut;
   if (f) $('#okMore').onclick = () => { shut(); moreSheet(f.id); };
+  const of = $('#okFin'); if (of) of.onclick = () => { shut(); finishSheet(f.id); };
   const od = $('#okDia'); if (od) od.onclick = () => { shut(); afterSheet(f.id); };
   w.onclick = (ev) => { if (ev.target === w) shut(); };
   $('#okEdit').onclick = () => { shut(); const e = f || d; startSheet(e.type, findEntry(e.id)); };
+}
+
+// He is done feeding: set what he actually finished
+function finishSheet(id) {
+  const f = findEntry(id);
+  if (!f) return;
+  const b = bmOf(f), fo = fmOf(f), tot = mlOf(f);
+  ui = { type: 'finish', id: id, ts: f.ts, b: b, f: fo, u: Math.max(0, tot - b - fo), sel: fo >= b ? 'f' : 'b', made: Number(f.made_ml) || tot };
+  const m0 = [ui.b, ui.f, ui.u];
+  $('#sheet').innerHTML =
+    '<div class="grab"></div><h2>How much did he finish?</h2>' +
+    '<p class="hint">Made ' + ui.made + ' ml &middot; started ' + fmtTime(f.ts) + '</p>' +
+    '<div id="milkBox" style="margin-top:12px"></div>' +
+    '<button class="ghost wide" id="fAll" type="button" style="margin-top:10px">All ' + ui.made + ' ml</button>' +
+    '<button class="primary" id="fSave" type="button"></button>';
+  ui.refresh = () => {
+    const sv = $('#fSave'); if (!sv) return;
+    sv.textContent = 'Save · finished ' + fmtTime(Date.now());
+    sv.classList.toggle('off', !(mlTotal() > 0));
+  };
+  wireMilk();
+  $('#fAll').onclick = () => { ui.b = m0[0]; ui.f = m0[1]; ui.u = m0[2]; $('#milkBox').innerHTML = milkHTML(); ui.refresh(); };
+  $('#fSave').onclick = () => {
+    const tot = mlTotal(), cur = findEntry(id);
+    if (!cur) return closeSheet();
+    if (!(tot > 0)) return toast('Tap the amount he finished');
+    saveEntry(Object.assign({}, cur, { amount_ml: tot, breast_ml: ui.b || '', formula_ml: ui.f || '', open: '', end_ts: Date.now() }));
+    const lk = applyOps(server, queue).find((e) => e.type === 'diaper' && e.link === id);
+    closeSheet(); okCard(id, lk ? lk.id : '', 'Feed finished');
+  };
+  openSheet();
 }
 
 // Tap any box in the log: see what was logged, then edit it or add to it
@@ -1312,8 +1418,8 @@ function feedSheet() {
     const ts = readTime(), tot = mlTotal();
     if (ts == null) return toast('Check the time');
     if (!(tot > 0)) return toast('Tap the milk amount first');
-    const entry = { id: ui.id || uid(), ts: ts, type: 'feed', amount_ml: tot, breast_ml: ui.b || '', formula_ml: ui.f || '',
-      extra: Math.min(ui.extra || 0, tot) || '', diaper: '', after: ui.after || '', link: '', note: readNote() };
+    const entry = Object.assign({}, ui.id ? (findEntry(ui.id) || {}) : {}, { id: ui.id || uid(), ts: ts, type: 'feed', amount_ml: tot, breast_ml: ui.b || '', formula_ml: ui.f || '',
+      extra: Math.min(ui.extra || 0, tot) || '', diaper: '', after: ui.after || '', link: '', note: readNote() });
     try { localStorage.setItem(LS.kind, ui.sel); } catch (e) {}
     if (!edit) { saveEntry(entry); closeSheet(); afterSheet(entry.id); return; }
     const ops = [{ op: 'save', entry: entry }];
@@ -1410,7 +1516,8 @@ function moreSheet(feedId) {
     const cur = findEntry(feedId);
     if (!cur) return closeSheet();
     const total = mlOf(cur) + n;
-    saveEntry(Object.assign({}, cur, { amount_ml: total, breast_ml: (bmOf(cur) + ui.b) || '', formula_ml: (fmOf(cur) + ui.f) || '', extra: (Number(cur.extra) || 0) + n }));
+    saveEntry(Object.assign({}, cur, { amount_ml: total, breast_ml: (bmOf(cur) + ui.b) || '', formula_ml: (fmOf(cur) + ui.f) || '', extra: (Number(cur.extra) || 0) + n },
+      cur.open ? { made_ml: (Number(cur.made_ml) || mlOf(cur)) + n } : {}));
     try { localStorage.setItem(LS.kind, ui.sel); } catch (e) {}
     closeSheet();
     const lk2 = applyOps(server, queue).find((e) => e.type === 'diaper' && e.link === feedId);
@@ -1630,7 +1737,11 @@ $('#timeline').addEventListener('click', (e) => {
   if (entry) startSheet(entry.type, entry);
 });
 $('#bell').onclick = () => bellSheet();
-$('#sums').addEventListener('click', (e) => { if (e.target.closest('[data-timing]')) settingsSheet(); });
+$('#sums').addEventListener('click', (e) => {
+  const fb = e.target.closest('[data-finish]');
+  if (fb) return finishSheet(fb.dataset.finish);
+  if (e.target.closest('[data-timing]')) settingsSheet();
+});
 // buttons inside the bell and timing pop-ups
 $('#sheet').addEventListener('click', (e) => {
   const log = e.target.closest('[data-log]');
