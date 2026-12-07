@@ -1,0 +1,48 @@
+BABY ZION - UPDATE AND PHONE REMINDER SETUP
+
+Do these in order. About 15 minutes.
+
+1. GITHUB FILES
+   In your GitHub repo, upload from the zip:
+   - the files in the "zion" folder go into your zion folder (replace the old ones)
+   - the "push" folder goes at the top of the repo
+   - the ".github" folder goes at the top of the repo
+   (".github/workflows/zion-push.yml" must keep exactly that path.)
+
+2. GITHUB SECRETS
+   Repo > Settings > Secrets and variables > Actions > New repository secret. Add three:
+   VAPID_PRIVATE_KEY = 6T4wwSweFM00tQQQyqzpz7ntK2nmaCjjsasXWAdD8IQ
+   APP_SCRIPT_URL    = your Apps Script /exec link (the one ending in /exec)
+   APP_PASSCODE      = the passcode you set in Code.gs
+   Keep the private key to yourself.
+
+3. GITHUB TOKEN (lets the Google script start the reminder)
+   GitHub > your profile > Settings > Developer settings > Personal access tokens > Fine-grained tokens > Generate.
+   - Repository access: only this repo
+   - Permission: Contents = Read and write
+   - Pick the longest expiry. When it expires, make a new one and replace it in step 4.
+   Copy the token.
+
+4. GOOGLE SCRIPT
+   - Open the script, replace everything with the new Code.gs, set PASSCODE to yours, Save.
+   - Project Settings (gear) > Script properties > Add:
+     GH_REPO  = owner/repo  (for example redjemie/mysite)
+     GH_TOKEN = the token from step 3
+   - Run installReminder once (it now checks every minute).
+   - If your history is already imported, run updateImportedExtras once. Otherwise run setupEverything.
+   - Deploy > Manage deployments > pencil > Version: New version > Deploy. The link stays the same.
+
+5. EACH PHONE
+   - iPhone: open redjemie.com/zion in Safari > Share > Add to Home Screen. iOS 16.4 or newer.
+     Open it from the Home Screen icon, not from Safari.
+   - Tap the bell > Turn on phone reminders > Allow.
+   - Tap Send a test. A notification should arrive in about a minute.
+   - If the app looks old, close it fully and open it again.
+
+NOT TESTED HERE
+Tested with a mock only: app screens in a Chromium browser, the Google script logic, and the push job against a fake server.
+Not tested: a real iPhone, your real Sheet, the real GitHub token and a real delivered notification.
+If a test does not arrive, check GitHub > Actions > Zion phone reminder for the red or green run, and tell me what it says.
+
+SECURITY
+The passcode was shared in our chat earlier. You may want to change it in Code.gs and in the APP_PASSCODE secret (everyone then enters the new one in the app).
