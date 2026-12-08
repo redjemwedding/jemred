@@ -875,7 +875,7 @@ function renderLog(c) {
     } else {
       const hp = e.diaper === 'poop' || e.diaper === 'both', hu = e.diaper === 'urine' || e.diaper === 'both';
       const da = ' data-card="' + esc(e.id) + '"';
-      milk = box('milk', false, '&#x1F37C;', 'No milk', da);
+      milk = box('milk', false, '&#x1F37C;', 'No milk', ' data-dmilk="' + esc(e.id) + '"');
       poop = box('poop', hp, '&#x1F4A9;', hp ? 'Poop' : 'No', da); urine = box('urine', hu, '&#x1F4A7;', hu ? 'Urine' : 'No', da);
       left.push('Diaper change only');
     }
@@ -1329,7 +1329,7 @@ function okCard(feedId, diaId, title, view) {
   w.innerHTML = view
     ? '<div class="okc"><h3>' + fmtDate(t) + ' &middot; ' + fmtTime(t) + '</h3>' +
       (nxt ? '<div class="okt">' + nxt.replace(' · ', '') + '</div>' : '') + lines +
-      '<div class="okg"><button type="button" id="okEdit">&#x270E; Edit</button>' + (f ? '<button type="button" id="okMore">+ Milk</button>' : '') +
+      '<div class="okg"><button type="button" id="okEdit">&#x270E; Edit</button>' + (f ? '<button type="button" id="okMore">+ Milk</button>' : '') + (!f && d ? '<button type="button" id="okDM">+ Milk</button>' : '') +
       (noDia ? '<button type="button" id="okDia">+ Diaper</button>' : '') + (f && f.open ? '<button type="button" class="fn" id="okFin">&#x2713; Finish</button>' : '') + '<button type="button" class="pr" id="okDone">Close</button></div></div>'
     : '<div class="okc"><div class="okk"><svg viewBox="0 0 52 52" width="38" height="38"><path d="M14 27 l8 8 l16 -18" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3>' + title + '</h3>' +
     '<div class="okt">' + fmtTime(t) + nxt + '</div>' + lines +
@@ -1340,6 +1340,7 @@ function okCard(feedId, diaId, title, view) {
   $('#okDone').onclick = shut;
   if (f) $('#okMore').onclick = () => { shut(); moreSheet(f.id); };
   const of = $('#okFin'); if (of) of.onclick = () => { shut(); finishSheet(f.id); };
+  const dm = $('#okDM'); if (dm) dm.onclick = () => { shut(); milkForDiaper(d.id); };
   const od = $('#okDia'); if (od) od.onclick = () => { shut(); afterSheet(f.id); };
   w.onclick = (ev) => { if (ev.target === w) shut(); };
   $('#okEdit').onclick = () => { shut(); const e = f || d; startSheet(e.type, findEntry(e.id)); };
@@ -1519,6 +1520,42 @@ function moreSheet(feedId) {
     closeSheet();
     const lk2 = applyOps(server, queue).find((e) => e.type === 'diaper' && e.link === feedId);
     okCard(feedId, lk2 ? lk2.id : '', 'Milk added');
+  };
+  openSheet();
+}
+// A diaper was logged first: add the feed that goes with it
+function milkForDiaper(diaId) {
+  const d = findEntry(diaId);
+  if (!d || d.type !== 'diaper') return;
+  ui = { type: 'dmilk', diaId: diaId, ts: d.ts, b: 0, f: 0, u: 0, sel: 'f' };
+  $('#sheet').innerHTML =
+    '<div class="grab"></div><h2>Add milk</h2>' +
+    '<p class="hint">For the diaper change at ' + fmtTime(d.ts) + '. Set the time he fed if it was different.</p>' +
+    timeBlock('When did he feed') +
+    '<label>&#x1F37C; Milk</label><div id="milkBox"></div><div class="nx2" id="nxPrev"></div>' +
+    '<button class="primary" id="fSave" type="button">Save</button>' +
+    '<button class="ghost wide" id="fCancel" type="button">Cancel</button>';
+  wireCommon();
+  ui.refresh = () => {
+    const ts = readTime(), sv = $('#fSave');
+    if (!sv) return;
+    $('#nxPrev').innerHTML = ts == null || !(mlTotal() > 0) ? '' : previewDue(ts);
+    sv.classList.toggle('off', !(mlTotal() > 0));
+  };
+  wireMilk();
+  $('#fCancel').onclick = closeSheet;
+  $('#fSave').onclick = () => {
+    const ts = readTime(), tot = mlTotal(), cur = findEntry(diaId);
+    if (!cur) return closeSheet();
+    if (ts == null) return toast('Check the time');
+    if (!(tot > 0)) return toast('Tap the milk amount first');
+    const feed = { id: uid(), ts: ts, type: 'feed', amount_ml: tot, breast_ml: ui.b || '', formula_ml: ui.f || '', extra: '',
+      diaper: '', after: cur.diaper, link: '', note: '', open: '', made_ml: '', end_ts: '' };
+    try { localStorage.setItem(LS.kind, ui.sel); } catch (e) {}
+    closeSheet();
+    commitOps([{ op: 'save', entry: feed }, { op: 'save', entry: Object.assign({}, cur, { link: feed.id }) }]);
+    $('#timeline').scrollTop = 0;
+    okCard(feed.id, cur.id, 'Successfully logged');
   };
   openSheet();
 }
@@ -1722,6 +1759,8 @@ $('#pill').onclick = () => {
 $('#refresh').onclick = () => { lastError = ''; sync('manual'); };
 $('#seg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setView(b.dataset.view); });
 $('#timeline').addEventListener('click', (e) => {
+  const dmk = e.target.closest('[data-dmilk]');
+  if (dmk) return milkForDiaper(dmk.dataset.dmilk);
   const card = e.target.closest('[data-card]');
   if (card) return logCard(card.dataset.card);
   const more = e.target.closest('[data-more]');
