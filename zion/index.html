@@ -424,14 +424,19 @@ body.stale #sums>*{opacity:.1;filter:grayscale(1)}
 body.stale #sums::after{content:'Updating...';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:var(--ink)}
 body.stale #timeline{opacity:.55}
 .day{cursor:pointer}.day .chev{display:inline-block;width:20px;height:20px;border-radius:50%;background:var(--fill);text-align:center;line-height:20px;font-size:9px;color:var(--muted);margin-left:8px;vertical-align:middle}
-.dcs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
-.dcs div{border-radius:14px;padding:10px 4px;border:1.5px solid;text-align:center}
+.dcs{display:flex;gap:8px;margin-top:16px;align-items:flex-start}
+.dcs>div{flex:1;min-width:0}
+.dcs .bx{border-radius:14px;padding:10px 4px;border:1.5px solid;text-align:center}
+.dcs .tl{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.dcs .tl span{text-align:center;font-size:13.5px;font-weight:700;padding:6px 2px;border-radius:10px;background:var(--fill)}
+.dcs .tl em{text-align:center;font-style:normal;font-size:13px;color:var(--muted);padding:6px 0}
+.dnote{font-size:11.5px;color:var(--muted);margin-top:10px}
 .dcs i{display:block;font-style:normal;font-size:22px;line-height:1.1}
 .dcs b{display:block;font-size:24px;margin-top:2px;font-weight:800}
 .dcs small{display:block;font-size:12px;font-weight:700;margin-top:1px}
-.dcs .p{background:rgba(255,170,60,.16);border-color:#d08a2e;color:#b86a00}
-.dcs .u{background:rgba(70,170,255,.15);border-color:#2a8fc0;color:#0a7fc0}
-.dcs .m{background:rgba(150,110,240,.15);border-color:#8a6ad8;color:#6c45c8}
+.dcs .bx.p{background:rgba(255,170,60,.16);border-color:#d08a2e;color:#b86a00}
+.dcs .bx.u{background:rgba(70,170,255,.15);border-color:#2a8fc0;color:#0a7fc0}
+.dcs .bx.m{background:rgba(150,110,240,.15);border-color:#8a6ad8;color:#6c45c8}
 .dcs b{color:var(--ink)}
 .dsub{font-size:13.5px;color:var(--muted);margin-top:2px}
 .okc{width:100%;max-width:340px;background:var(--glass-strong);border:1px solid var(--glass-edge);-webkit-backdrop-filter:blur(34px) saturate(190%);backdrop-filter:blur(34px) saturate(190%);color:var(--ink);border-radius:26px;padding:26px 20px 18px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}
@@ -1555,11 +1560,16 @@ function dayCard(key) {
   const all = applyOps(server, queue).filter((e) => startOfDay(e.ts) === key);
   if (!all.length) return;
   const feeds = all.filter((e) => e.type === 'feed'), dias = all.filter((e) => e.type === 'diaper');
-  const n = (k) => dias.filter((e) => e.diaper === k).length;
   const ml = feeds.reduce((a, e) => a + mlOf(e), 0);
+  const col = (cls, em, label, k) => {
+    const L = dias.filter((e) => e.diaper === k).sort((a, b) => a.ts - b.ts);
+    return '<div><div class="bx ' + cls + '"><i>' + em + '</i><b>' + L.length + '</b><small>' + label + '</small></div><div class="tl">' +
+      (L.length ? L.map((e) => '<span>' + fmtTime(e.ts) + '</span>').join('') : '<em>None</em>') + '</div></div>';
+  };
   const w = $('#okw');
   w.innerHTML = '<div class="okc"><h3>' + esc(dayLabel(all[0].ts)) + '</h3><div class="dsub">' + ml + ' ml &middot; ' + plural(feeds.length, 'feed', 'feeds') + ' &middot; ' + plural(dias.length, 'diaper', 'diapers') + '</div>' +
-    '<div class="dcs"><div class="p"><i>&#x1F4A9;</i><b>' + n('poop') + '</b><small>Poop</small></div><div class="u"><i>&#x1F4A7;</i><b>' + n('urine') + '</b><small>Urine</small></div><div class="m"><i>&#x1F4A7;&#x1F4A9;</i><b>' + n('both') + '</b><small>Both</small></div></div>' +
+    '<div class="dcs">' + col('p', '&#x1F4A9;', 'Poop', 'poop') + col('u', '&#x1F4A7;', 'Urine', 'urine') + col('m', '&#x1F4A7;&#x1F4A9;', 'Both', 'both') + '</div>' +
+    '<div class="dnote">Oldest to newest</div>' +
     '<div class="okb"><button type="button" class="pr" id="okDone">Close</button></div></div>';
   w.classList.add('on');
   const shut = () => w.classList.remove('on');
