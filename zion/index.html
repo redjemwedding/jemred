@@ -419,6 +419,10 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .sheet label em{font-style:normal;font-weight:500;opacity:.55;font-size:12px;margin-left:6px}
 .okw{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.55)}
 .okw.on{display:flex}
+body.stale #sums{position:relative}
+body.stale #sums>*{opacity:.1;filter:grayscale(1)}
+body.stale #sums::after{content:'Updating...';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:var(--ink)}
+body.stale #timeline{opacity:.55}
 .day{cursor:pointer}.day .chev{display:inline-block;width:20px;height:20px;border-radius:50%;background:var(--fill);text-align:center;line-height:20px;font-size:9px;color:var(--muted);margin-left:8px;vertical-align:middle}
 .dcs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
 .dcs div{border-radius:14px;padding:10px 4px;border:1.5px solid;text-align:center}
@@ -604,6 +608,9 @@ let hasLoaded = localStorage.getItem(LS.server) !== null;
 let setServer = load(LS.settings, null);
 let readTs = Number(localStorage.getItem(LS.read)) || 0;
 let syncing = false, lastError = '';
+// Until the phone has heard from the Google Sheet, an old copy must not look like live news (no red overdue ring from stale data)
+let lastOk = Number(localStorage.getItem('zion.ok')) || 0, fresh = false;
+const isStale = () => !NEEDS_SETUP && !fresh && !lastError && Date.now() - lastOk > 60000;
 let ui = null;
 let view = 'log';
 
@@ -659,6 +666,7 @@ async function sync(full) {
     }
     queue = queue.slice(sent.length);
     hasLoaded = true; lastError = ''; serverProblem = '';
+    fresh = true; lastOk = Date.now(); try { localStorage.setItem('zion.ok', String(lastOk)); } catch (e) {}
     persist();
   } catch (err) {
     const msg = String(err && err.message || err);
@@ -682,6 +690,7 @@ function renderStatus() {
   pill.className = 'pill glass';
   if (NEEDS_SETUP) { pill.classList.add('off'); txt.textContent = 'Not connected'; }
   else if (syncing && busy) { pill.classList.add('busy'); txt.textContent = queue.length ? 'Saving' : 'Syncing'; }
+  else if (isStale()) { pill.classList.add('busy'); txt.textContent = 'Updating'; }
   else if (lastError) { pill.classList.add('off'); txt.textContent = queue.length ? 'Offline, ' + queue.length + ' waiting' : 'Offline'; }
   else if (queue.length) { pill.classList.add('busy'); txt.textContent = 'Saving'; }
   else { txt.textContent = 'Synced'; pill.classList.add('ok'); }
@@ -792,6 +801,7 @@ function compute() {
 
 function render() {
   renderStatus();
+  document.body.classList.toggle('stale', isStale());
   P('#notice').html = NEEDS_SETUP
     ? '<div class="notice glass" data-setup="1">Not connected to the Google Sheet yet. <b>Tap here</b> to paste the Web app link.</div>' : (serverProblem ? '<div class="notice glass">' + esc(serverProblem) + '</div>' : '');
   const c = compute();
@@ -808,6 +818,7 @@ const hms = (ms) => {
 // Runs every second. It works from the real clock and the saved feed times only,
 // so reopening or refreshing the app never restarts it.
 function updateTimer() {
+  if (document.body.classList.contains('stale') !== isStale()) render();
   const fd = $('#fdVal');
   if (fd) { const f0 = (T.open || {}).ts; if (f0) fd.textContent = hms(Date.now() - f0).replace(/^(\d+):(\d+)$/, (m, a, b) => pad(Number(a)) + ':' + b); return; }
   const val = $('#tmVal'); if (!val || !T.due) return;
@@ -1033,7 +1044,7 @@ function chime(strong) {
 // One heads-up while the app is open: "get the milk ready", a few minutes before the next feed is due.
 let chimed = load('zion.chimed', {});
 function checkAlarms(c) {
-  if (document.hidden || !hasLoaded) return;
+  if (document.hidden || !hasLoaded || isStale()) return;
   const lastFeed = c.list.find((e) => e.type === 'feed');
   if (!lastFeed) return;
   const start = lastFeedingStart(c.all);
@@ -1858,7 +1869,7 @@ function startTimers() {
 function stopTimers() { clearInterval(tTimer); clearTimeout(mTimer); clearInterval(pTimer); }
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { stopTimers(); return; }
-  startTimers(); render(); sync(true);
+  fresh = false; startTimers(); render(); sync(true);
 });
 if (!document.hidden) startTimers();
 
