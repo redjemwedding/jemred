@@ -1226,7 +1226,12 @@ function wireMilk() {
     const pt = ev.target.closest('[data-part]');
     if (pt) { ui.part = ui.part === pt.dataset.part ? '' : pt.dataset.part; ui.typing = false; return paint(); }
     const sel = ev.target.closest('[data-sel]');
-    if (sel) { ui.sel = sel.dataset.sel; return paint(); }
+    if (sel) {
+      const k = sel.dataset.sel;
+      // switching type moves the whole amount over, no need to clear first (edit sheet keeps its own Make it all)
+      if (!(ui.edit && ui.type === 'feed')) { const t = mlTotalAll(); if (t > 0 && ui[k] !== t) { ui.b = 0; ui.f = 0; ui.u = 0; ui[k] = t; } }
+      ui.sel = k; return paint();
+    }
     if (ev.target.closest('[data-clear]')) {
       if (ui.edit && ui.type === 'feed') applyVal(0); else { ui.b = ui.f = ui.u = 0; }
       return paint();
