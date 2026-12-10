@@ -419,10 +419,28 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .sheet label em{font-style:normal;font-weight:500;opacity:.55;font-size:12px;margin-left:6px}
 .okw{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.55)}
 .okw.on{display:flex}
-body.stale #sums{position:relative}
-body.stale #sums>*{opacity:.1;filter:grayscale(1)}
-body.stale #sums::after{content:'Updating...';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:var(--ink)}
-body.stale #timeline{opacity:.55}
+#sumw{position:relative;flex:none}
+#sums{transition:opacity .35s,filter .35s}
+body.stale #sums{opacity:.12;filter:grayscale(1)}
+#zl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
+body.stale #zl{opacity:1;visibility:visible}
+#zl .zlw{position:relative;width:225px;height:135px;max-width:100%}
+#zl svg{display:block;width:100%;height:100%;overflow:visible}
+#zl .zbase{fill:none;stroke:rgba(255,255,255,.1);stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+#zl .zrun,#zl .zglow{fill:none;stroke-width:8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:0 100;animation:zdraw 1.5s cubic-bezier(.3,.6,.4,1) infinite;animation-play-state:paused}
+#zl .zrun{stroke:url(#zgrad)}
+#zl .zglow{stroke:#3d9bff;filter:blur(2.6px);opacity:.55}
+body.stale #zl .zrun,body.stale #zl .zglow,body.stale #zl .zt i,body.stale #zl .zf{animation-play-state:running}
+@keyframes zdraw{0%{stroke-dasharray:0 100}100%{stroke-dasharray:100 100}}
+#zl .zt{position:absolute;left:66px;width:150px;top:86px;text-align:right;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;line-height:1.3}
+#zl .zb{color:rgba(255,255,255,.28)}
+#zl .zf{position:absolute;left:0;top:0;right:0;color:#9fd0ff;clip-path:inset(0 100% 0 0);animation:zlit 1.5s linear infinite;animation-play-state:paused}
+@keyframes zlit{0%,68%{clip-path:inset(0 100% 0 0)}100%{clip-path:inset(0 0 0 0)}}
+#zl .zd{display:inline-block;width:2.2em;text-align:left;font-style:normal}
+#zl .zd i{font-style:normal;opacity:0;animation:zdot 1.5s steps(1) infinite;animation-play-state:paused}
+#zl .zd i:nth-child(2){animation-delay:.25s}#zl .zd i:nth-child(3){animation-delay:.5s}
+@keyframes zdot{0%{opacity:0}33%,100%{opacity:1}}
+body.stale #timeline{opacity:.8}
 .day{cursor:pointer}.day .chev{display:inline-block;width:20px;height:20px;border-radius:50%;background:var(--fill);text-align:center;line-height:20px;font-size:9px;color:var(--muted);margin-left:8px;vertical-align:middle}
 .dcs{display:flex;gap:8px;margin-top:16px;align-items:flex-start}
 .dcs>div{flex:1;min-width:0}
@@ -537,7 +555,7 @@ body.stale #timeline{opacity:.55}
 
   <div id="viewLog" class="pane">
     <div id="banners"></div>
-    <div class="statcard" id="sums"></div>
+    <div id="sumw"><div class="statcard" id="sums"></div><div id="zl" aria-hidden="true"><div class="zlw"><svg viewBox="0 0 134 80"><defs><linearGradient id="zgrad" gradientUnits="userSpaceOnUse" x1="8" y1="10" x2="126" y2="66"><stop offset="0" stop-color="#7fc0ff"/><stop offset="1" stop-color="#2f86ff"/></linearGradient></defs><path class="zbase" d="M8 10 H62 L8 66 H126" pathLength="100"/><path class="zglow" d="M8 10 H62 L8 66 H126" pathLength="100"/><path class="zrun" d="M8 10 H62 L8 66 H126" pathLength="100"/></svg><div class="zt"><span class="zb">Xavier&nbsp;&nbsp;Loading<span class="zd"><i> .</i><i> .</i><i> .</i></span></span><span class="zf">Xavier&nbsp;&nbsp;Loading<span class="zd"> . . .</span></span></div></div></div></div>
     <div id="timeline" class="scroll"></div>
   </div>
 
@@ -613,9 +631,9 @@ let hasLoaded = localStorage.getItem(LS.server) !== null;
 let setServer = load(LS.settings, null);
 let readTs = Number(localStorage.getItem(LS.read)) || 0;
 let syncing = false, lastError = '';
-// Until the phone has heard from the Google Sheet, an old copy must not look like live news (no red overdue ring from stale data)
+// Recent data shows right away and refreshes silently; only a copy older than 15 minutes is softened until the sync lands (no red overdue ring from stale data)
 let lastOk = Number(localStorage.getItem('zion.ok')) || 0, fresh = false;
-const isStale = () => !NEEDS_SETUP && !fresh && !lastError && Date.now() - lastOk > 60000;
+const isStale = () => !NEEDS_SETUP && !fresh && !lastError && Date.now() - lastOk > 900000;
 let ui = null;
 let view = 'log';
 
